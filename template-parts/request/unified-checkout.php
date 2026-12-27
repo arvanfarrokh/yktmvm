@@ -29,8 +29,6 @@ $requestOptions = is_array($args['request_options'] ?? null) ? $args['request_op
 $defaultType    = (string) ($args['default_type'] ?? 'registration');
 $nonceAction    = (string) ($args['nonce_action'] ?? 'yktmvm_submit_request');
 $nonceField     = (string) ($args['nonce_field'] ?? 'yktmvm_request_nonce');
-$pageTitle      = (string) ($args['page_title'] ?? __('ثبت درخواست خودرو و خدمات', 'yktmvm'));
-$pageIntro      = (string) ($args['page_intro'] ?? '');
 $submitLabel    = (string) ($args['submit_label'] ?? __('ثبت نهایی درخواست', 'yktmvm'));
 $privacyNotice  = (string) ($args['privacy_notice'] ?? '');
 $fallbackStatus = (string) ($args['fallback_status'] ?? '');
@@ -45,13 +43,6 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
 ?>
 <section class="yktmvm-request-shell" data-yktmvm-request-shell>
     <div class="yktmvm-request-column">
-        <header class="yktmvm-request-head">
-            <p class="yktmvm-eyebrow"><?php esc_html_e('سامانه یکپارچه ثبت درخواست — فونیکس ۵۰۱ اصفهان', 'yktmvm'); ?></p>
-            <h1 class="yktmvm-request-head__title"><?php echo esc_html($pageTitle); ?></h1>
-            <?php if ($pageIntro !== '') : ?>
-                <p class="yktmvm-request-head__intro"><?php echo esc_html($pageIntro); ?></p>
-            <?php endif; ?>
-        </header>
 
         <?php if ($fallbackStatus === 'success') : ?>
             <div class="yktmvm-request-confirmation" role="status" aria-live="polite">
@@ -125,118 +116,9 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
             </div>
         <?php else : ?>
             <div class="yktmvm-request-flow" data-yktmvm-request-flow>
-                <!-- STEP 1 OF SINGLE COLUMN: Selected Vehicles / Products from Real WooCommerce Cart -->
-                <section class="yktmvm-request-card" aria-labelledby="yktmvm-cart-heading">
-                    <div class="yktmvm-request-card__head">
-                        <h2 id="yktmvm-cart-heading" class="yktmvm-request-card__title">
-                            <span class="yktmvm-step-badge" aria-hidden="true">۱</span>
-                            <span><?php esc_html_e('خودروها و خدمات انتخاب‌شده', 'yktmvm'); ?></span>
-                        </h2>
-                        <span class="yktmvm-request-card__count">
-                            <span data-yktmvm-summary-count><?php echo esc_html((string) ($cart['item_count'] ?? 0)); ?></span>
-                            <?php esc_html_e('مورد', 'yktmvm'); ?>
-                        </span>
-                    </div>
+                <p class="yktmvm-request-lead"><?php esc_html_e('لطفا فرم درخواست را با دقت تکمیل کنید!', 'yktmvm'); ?></p>
 
-                    <div class="yktmvm-cart-items" data-yktmvm-cart-items>
-                        <?php foreach ((array) ($cart['items'] ?? []) as $item) : ?>
-                            <article class="yktmvm-cart-item" data-yktmvm-cart-item="<?php echo esc_attr((string) $item['cart_item_key']); ?>">
-                                <div class="yktmvm-cart-item__media">
-                                    <?php if (! empty($item['image_url'])) : ?>
-                                        <img
-                                            src="<?php echo esc_url((string) $item['image_url']); ?>"
-                                            alt="<?php echo esc_attr((string) $item['title']); ?>"
-                                            loading="lazy"
-                                            referrerpolicy="no-referrer"
-                                        />
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="yktmvm-cart-item__info">
-                                    <h3 class="yktmvm-cart-item__title">
-                                        <?php if (! empty($item['permalink'])) : ?>
-                                            <a href="<?php echo esc_url((string) $item['permalink']); ?>">
-                                                <?php echo esc_html((string) $item['title']); ?>
-                                            </a>
-                                        <?php else : ?>
-                                            <?php echo esc_html((string) $item['title']); ?>
-                                        <?php endif; ?>
-                                    </h3>
-
-                                    <?php if (! empty($item['variations'])) : ?>
-                                        <div class="yktmvm-meta-row">
-                                            <?php foreach ((array) $item['variations'] as $vIdx => $var) : ?>
-                                                <?php if ($vIdx > 0) : ?>
-                                                    <span class="yktmvm-meta-sep" aria-hidden="true">·</span>
-                                                <?php endif; ?>
-                                                <span class="yktmvm-meta-muted">
-                                                    <?php echo esc_html($var['label'] . ': ' . $var['value']); ?>
-                                                </span>
-                                            <?php endforeach; ?>
-                                        </div>
-                                    <?php endif; ?>
-
-                                    <?php if (! empty($item['has_price']) && ! empty($item['line_total'])) : ?>
-                                        <p class="yktmvm-cart-item__price" data-yktmvm-item-total>
-                                            <?php echo esc_html((string) $item['line_total']); ?>
-                                        </p>
-                                    <?php endif; ?>
-                                </div>
-
-                                <div class="yktmvm-cart-item__controls">
-                                    <?php if (empty($item['sold_indiv'])) : ?>
-                                        <div class="yktmvm-qty" role="group" aria-label="<?php esc_attr_e('تغییر تعداد', 'yktmvm'); ?>">
-                                            <button
-                                                type="button"
-                                                class="yktmvm-qty__btn"
-                                                aria-label="<?php esc_attr_e('کاهش تعداد', 'yktmvm'); ?>"
-                                                data-yktmvm-qty-dec="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
-                                            >
-                                                <?php echo ComponentRenderer::icon('minus', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                            </button>
-                                            <input
-                                                type="number"
-                                                class="yktmvm-qty__input"
-                                                min="1"
-                                                max="<?php echo esc_attr((string) ($item['max_qty'] ?? 20)); ?>"
-                                                value="<?php echo esc_attr((string) $item['quantity']); ?>"
-                                                aria-label="<?php esc_attr_e('تعداد', 'yktmvm'); ?>"
-                                                data-yktmvm-qty-input="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
-                                            />
-                                            <button
-                                                type="button"
-                                                class="yktmvm-qty__btn"
-                                                aria-label="<?php esc_attr_e('افزایش تعداد', 'yktmvm'); ?>"
-                                                data-yktmvm-qty-inc="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
-                                            >
-                                                <?php echo ComponentRenderer::icon('plus', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                            </button>
-                                        </div>
-                                    <?php endif; ?>
-
-                                    <button
-                                        type="button"
-                                        class="yktmvm-remove-btn"
-                                        aria-label="<?php esc_attr_e('حذف از فهرست درخواست', 'yktmvm'); ?>"
-                                        data-yktmvm-remove-item="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
-                                    >
-                                        <?php echo ComponentRenderer::icon('trash', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                        <span><?php esc_html_e('حذف', 'yktmvm'); ?></span>
-                                    </button>
-                                </div>
-                            </article>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <?php if (! empty($cart['has_priced_items']) && ! empty($cart['total_formatted'])) : ?>
-                        <div class="yktmvm-cart-summary" data-yktmvm-cart-summary>
-                            <span><?php esc_html_e('جمع کل اقلام قیمت‌دار:', 'yktmvm'); ?></span>
-                            <strong data-yktmvm-cart-total><?php echo esc_html((string) $cart['total_formatted']); ?></strong>
-                        </div>
-                    <?php endif; ?>
-                </section>
-
-                <!-- STEP 2 OF SINGLE COLUMN: Customer Details + Exact 2 Custom Fields -->
+                <!-- STEP 1 OF SINGLE COLUMN: Customer Details + Exact 2 Custom Fields -->
                 <?php
                 $requestTypeMeta = [
                     'registration' => [
@@ -264,7 +146,7 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                 <section class="yktmvm-request-card" aria-labelledby="yktmvm-form-heading">
                     <div class="yktmvm-request-card__head">
                         <h2 id="yktmvm-form-heading" class="yktmvm-request-card__title">
-                            <span class="yktmvm-step-badge" aria-hidden="true">۲</span>
+                            <span class="yktmvm-step-badge" aria-hidden="true">۱</span>
                             <span><?php esc_html_e('اطلاعات متقاضی و نوع درخواست', 'yktmvm'); ?></span>
                         </h2>
                         <span class="yktmvm-request-card__required-note">
@@ -483,6 +365,117 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                             </span>
                         </button>
                     </form>
+                </section>
+
+                <!-- STEP 2 OF SINGLE COLUMN: Selected Vehicles / Products from Real WooCommerce Cart -->
+                <section class="yktmvm-request-card" aria-labelledby="yktmvm-cart-heading">
+                    <div class="yktmvm-request-card__head">
+                        <h2 id="yktmvm-cart-heading" class="yktmvm-request-card__title">
+                            <span class="yktmvm-step-badge" aria-hidden="true">۲</span>
+                            <span><?php esc_html_e('خودروها و خدمات انتخاب‌شده', 'yktmvm'); ?></span>
+                        </h2>
+                        <span class="yktmvm-request-card__count">
+                            <span data-yktmvm-summary-count><?php echo esc_html((string) ($cart['item_count'] ?? 0)); ?></span>
+                            <?php esc_html_e('مورد', 'yktmvm'); ?>
+                        </span>
+                    </div>
+
+                    <div class="yktmvm-cart-items" data-yktmvm-cart-items>
+                        <?php foreach ((array) ($cart['items'] ?? []) as $item) : ?>
+                            <article class="yktmvm-cart-item" data-yktmvm-cart-item="<?php echo esc_attr((string) $item['cart_item_key']); ?>">
+                                <div class="yktmvm-cart-item__media">
+                                    <?php if (! empty($item['image_url'])) : ?>
+                                        <img
+                                            src="<?php echo esc_url((string) $item['image_url']); ?>"
+                                            alt="<?php echo esc_attr((string) $item['title']); ?>"
+                                            loading="lazy"
+                                            referrerpolicy="no-referrer"
+                                        />
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="yktmvm-cart-item__info">
+                                    <h3 class="yktmvm-cart-item__title">
+                                        <?php if (! empty($item['permalink'])) : ?>
+                                            <a href="<?php echo esc_url((string) $item['permalink']); ?>">
+                                                <?php echo esc_html((string) $item['title']); ?>
+                                            </a>
+                                        <?php else : ?>
+                                            <?php echo esc_html((string) $item['title']); ?>
+                                        <?php endif; ?>
+                                    </h3>
+
+                                    <?php if (! empty($item['variations'])) : ?>
+                                        <div class="yktmvm-meta-row">
+                                            <?php foreach ((array) $item['variations'] as $vIdx => $var) : ?>
+                                                <?php if ($vIdx > 0) : ?>
+                                                    <span class="yktmvm-meta-sep" aria-hidden="true">·</span>
+                                                <?php endif; ?>
+                                                <span class="yktmvm-meta-muted">
+                                                    <?php echo esc_html($var['label'] . ': ' . $var['value']); ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <?php if (! empty($item['has_price']) && ! empty($item['line_total'])) : ?>
+                                        <p class="yktmvm-cart-item__price" data-yktmvm-item-total>
+                                            <?php echo esc_html((string) $item['line_total']); ?>
+                                        </p>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="yktmvm-cart-item__controls">
+                                    <?php if (empty($item['sold_indiv'])) : ?>
+                                        <div class="yktmvm-qty" role="group" aria-label="<?php esc_attr_e('تغییر تعداد', 'yktmvm'); ?>">
+                                            <button
+                                                type="button"
+                                                class="yktmvm-qty__btn"
+                                                aria-label="<?php esc_attr_e('کاهش تعداد', 'yktmvm'); ?>"
+                                                data-yktmvm-qty-dec="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
+                                            >
+                                                <?php echo ComponentRenderer::icon('minus', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                            </button>
+                                            <input
+                                                type="number"
+                                                class="yktmvm-qty__input"
+                                                min="1"
+                                                max="<?php echo esc_attr((string) ($item['max_qty'] ?? 20)); ?>"
+                                                value="<?php echo esc_attr((string) $item['quantity']); ?>"
+                                                aria-label="<?php esc_attr_e('تعداد', 'yktmvm'); ?>"
+                                                data-yktmvm-qty-input="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
+                                            />
+                                            <button
+                                                type="button"
+                                                class="yktmvm-qty__btn"
+                                                aria-label="<?php esc_attr_e('افزایش تعداد', 'yktmvm'); ?>"
+                                                data-yktmvm-qty-inc="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
+                                            >
+                                                <?php echo ComponentRenderer::icon('plus', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                            </button>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <button
+                                        type="button"
+                                        class="yktmvm-remove-btn"
+                                        aria-label="<?php esc_attr_e('حذف از فهرست درخواست', 'yktmvm'); ?>"
+                                        data-yktmvm-remove-item="<?php echo esc_attr((string) $item['cart_item_key']); ?>"
+                                    >
+                                        <?php echo ComponentRenderer::icon('trash', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                        <span><?php esc_html_e('حذف', 'yktmvm'); ?></span>
+                                    </button>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php if (! empty($cart['has_priced_items']) && ! empty($cart['total_formatted'])) : ?>
+                        <div class="yktmvm-cart-summary" data-yktmvm-cart-summary>
+                            <span><?php esc_html_e('جمع کل اقلام قیمت‌دار:', 'yktmvm'); ?></span>
+                            <strong data-yktmvm-cart-total><?php echo esc_html((string) $cart['total_formatted']); ?></strong>
+                        </div>
+                    <?php endif; ?>
                 </section>
             </div>
         <?php endif; ?>

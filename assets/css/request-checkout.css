@@ -48,6 +48,13 @@
     gap: var(--yktmvm-space-5);
 }
 
+.yktmvm-request-lead {
+    margin: 0 0 -0.5rem;
+    font-size: var(--yktmvm-text-base);
+    color: var(--yktmvm-ink);
+    line-height: 1.75;
+}
+
 .yktmvm-request-card {
     padding: clamp(1.35rem, 3.2vw, 2.25rem);
     background-color: var(--yktmvm-white);
