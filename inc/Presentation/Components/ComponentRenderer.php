@@ -1,0 +1,187 @@
+<?php
+/**
+ * FOWNIX 501 — Layer C: Reusable Component Renderer, Brand Mark, Breadcrumbs & Minimal SVG Icons.
+ *
+ * @package Yktmvm\Presentation\Components
+ */
+
+declare(strict_types=1);
+
+namespace Yktmvm\Presentation\Components;
+
+if (! defined('ABSPATH')) {
+    exit;
+}
+
+final class ComponentRenderer
+{
+    /**
+     * Render any reusable component under `template-parts/components/`.
+     *
+     * @param array<string, mixed> $props
+     */
+    public static function render(string $componentName, array $props = []): void
+    {
+        $slug = sanitize_file_name($componentName);
+        if ($slug === '') {
+            return;
+        }
+        get_template_part('template-parts/components/' . $slug, null, $props);
+    }
+
+    /**
+     * Single-line Brand Wordmark compliant with the 3-zone Top Bar Contract.
+     */
+    public static function renderBrandMark(bool $light = false): void
+    {
+        if (! $light && has_custom_logo()) {
+            the_custom_logo();
+            return;
+        }
+
+        $brandName = trim((string) yktmvm_setting('branding.brand_name', 'فونیکس ۵۰۱'));
+        if ($brandName === '') {
+            $brandName = 'فونیکس ۵۰۱';
+        }
+        $cls = $light ? 'yktmvm-brand yktmvm-brand--light' : 'yktmvm-brand';
+        ?>
+        <a class="<?php echo esc_attr($cls); ?>" href="<?php echo esc_url(home_url('/')); ?>" rel="home" aria-label="<?php echo esc_attr($brandName); ?>">
+            <svg class="yktmvm-brand__emblem" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect width="36" height="36" rx="8" fill="<?php echo $light ? '#102A49' : '#071B32'; ?>" />
+                <path d="M9.5 25V11H26.5V14.6H13.6V17.1H24V20.5H13.6V25H9.5Z" fill="#FFFFFF" />
+                <rect x="21.5" y="22.4" width="5" height="2.6" rx="1.3" fill="#D6A85F" />
+            </svg>
+            <span class="yktmvm-brand__title"><?php echo esc_html($brandName); ?></span>
+        </a>
+        <?php
+    }
+
+    /**
+     * Default primary navigation items when no custom WordPress menu is assigned.
+     *
+     * @return array<int, array{label: string, url: string, current: bool}>
+     */
+    public static function getDefaultPrimaryNav(): array
+    {
+        $core     = yktmvm_core_adapter();
+        $shopUrl  = $core->getShopUrl();
+        $svcUrl   = $core->resolveThemePageUrl('pages.services_id', 'page-templates/template-services.php', '/services/');
+        $aboutUrl = $core->resolveThemePageUrl('pages.about_id', 'page-templates/template-about.php', '/about/');
+        $cntUrl   = $core->resolveThemePageUrl('pages.contact_id', 'page-templates/template-contact.php', '/contact/');
+
+        $postsPageId = (int) get_option('page_for_posts');
+        $blogUrl     = $postsPageId > 0 ? (string) get_permalink($postsPageId) : home_url('/blog/');
+
+        return [
+            [
+                'label'   => __('خانه', 'yktmvm'),
+                'url'     => home_url('/'),
+                'current' => is_front_page(),
+            ],
+            [
+                'label'   => __('خودروها', 'yktmvm'),
+                'url'     => $shopUrl,
+                'current' => (function_exists('is_shop') && is_shop()) || (function_exists('is_product_taxonomy') && is_product_taxonomy()) || (function_exists('is_product') && is_product()),
+            ],
+            [
+                'label'   => __('خدمات', 'yktmvm'),
+                'url'     => $svcUrl,
+                'current' => is_page_template('page-templates/template-services.php'),
+            ],
+            [
+                'label'   => __('مجله خودرو', 'yktmvm'),
+                'url'     => $blogUrl,
+                'current' => is_home() || is_singular('post') || is_category(),
+            ],
+            [
+                'label'   => __('درباره نمایندگی', 'yktmvm'),
+                'url'     => $aboutUrl,
+                'current' => is_page_template('page-templates/template-about.php'),
+            ],
+            [
+                'label'   => __('تماس', 'yktmvm'),
+                'url'     => $cntUrl,
+                'current' => is_page_template('page-templates/template-contact.php'),
+            ],
+        ];
+    }
+
+    /**
+     * Accessible RTL breadcrumbs component.
+     *
+     * @param array<int, array{label: string, url: string}> $items
+     */
+    public static function renderBreadcrumbs(array $items): void
+    {
+        if (empty($items)) {
+            return;
+        }
+        ?>
+        <nav class="yktmvm-breadcrumbs" aria-label="<?php esc_attr_e('مسیر صفحه', 'yktmvm'); ?>">
+            <ol class="yktmvm-breadcrumbs__list">
+                <?php foreach ($items as $idx => $crumb) :
+                    $isLast = $idx === count($items) - 1;
+                    $label  = trim((string) ($crumb['label'] ?? ''));
+                    $url    = trim((string) ($crumb['url'] ?? ''));
+                    if ($label === '') {
+                        continue;
+                    }
+                    ?>
+                    <li class="yktmvm-breadcrumbs__item">
+                        <?php if (! $isLast && $url !== '') : ?>
+                            <a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
+                            <span class="yktmvm-breadcrumbs__sep" aria-hidden="true">/</span>
+                        <?php else : ?>
+                            <span aria-current="page"><?php echo esc_html($label); ?></span>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </nav>
+        <?php
+    }
+
+    /**
+     * Clean affordance-only inline SVG icons.
+     */
+    public static function icon(string $name, int $size = 20): string
+    {
+        $s     = max(14, min(32, $size));
+        $attrs = sprintf(
+            'width="%d" height="%d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"',
+            $s,
+            $s
+        );
+
+        return match ($name) {
+            'home'       => '<svg ' . $attrs . '><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg>',
+            'search'     => '<svg ' . $attrs . '><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+            'request'    => '<svg ' . $attrs . '><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>',
+            'user'       => '<svg ' . $attrs . '><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5 8-5s6.4 1.2 8 5"/></svg>',
+            'car'        => '<svg ' . $attrs . '><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>',
+            'menu'       => '<svg ' . $attrs . '><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>',
+            'close'      => '<svg ' . $attrs . '><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+            'arrow-left' => '<svg ' . $attrs . '><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+            'trash'      => '<svg ' . $attrs . '><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>',
+            'check'      => '<svg ' . $attrs . '><polyline points="20 6 9 17 4 12"/></svg>',
+            'shield'     => '<svg ' . $attrs . '><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+            'plus'       => '<svg ' . $attrs . '><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+            'minus'      => '<svg ' . $attrs . '><path d="M5 12h14"/></svg>',
+            default      => '<svg ' . $attrs . '><circle cx="12" cy="12" r="4"/></svg>',
+        };
+    }
+
+    /**
+     * Calculate accurate Persian reading time for blog articles.
+     */
+    public static function readingTimeMinutes(int $postId): int
+    {
+        $content = (string) get_post_field('post_content', $postId);
+        $plain   = trim(wp_strip_all_tags(strip_shortcodes($content)));
+        if ($plain === '') {
+            return 1;
+        }
+        $words = count(preg_split('/\s+/u', $plain) ?: []);
+        return max(1, (int) ceil($words / 200));
+    }
+}
