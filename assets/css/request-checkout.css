@@ -241,8 +241,8 @@
 
 .yktmvm-radio-tile input[type="radio"]:checked + .yktmvm-radio-tile__box {
     border-color: var(--yktmvm-primary);
-    background-color: rgba(8, 104, 181, 0.05);
-    box-shadow: 0 0 0 2px rgba(8, 104, 181, 0.12);
+    background-color: var(--yktmvm-primary-soft);
+    box-shadow: 0 0 0 2px var(--yktmvm-primary-ring);
 }
 
 .yktmvm-radio-tile input[type="radio"]:checked + .yktmvm-radio-tile__box .yktmvm-radio-tile__dot {
@@ -258,7 +258,7 @@
 }
 
 .yktmvm-radio-tile input[type="radio"]:focus-visible + .yktmvm-radio-tile__box {
-    outline: 2px solid var(--yktmvm-electric);
+    outline: 2px solid var(--yktmvm-primary);
     outline-offset: 2px;
 }
 
@@ -301,7 +301,7 @@
 .yktmvm-request-confirmation {
     padding: var(--yktmvm-space-6);
     background-color: var(--yktmvm-white);
-    border: 1px solid rgba(17, 122, 75, 0.3);
+    border: 1px solid rgba(15, 118, 74, 0.3);
     border-radius: var(--yktmvm-radius-md);
     text-align: center;
     margin-bottom: var(--yktmvm-space-5);

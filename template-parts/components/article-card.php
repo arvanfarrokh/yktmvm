@@ -25,8 +25,8 @@ $permalink   = (string) get_permalink($postId);
 $excerpt     = wp_strip_all_tags((string) get_the_excerpt($postId));
 ?>
 <article class="yktmvm-article-card">
-    <?php if (has_post_thumbnail($postId)) : ?>
-        <a class="yktmvm-article-card__media" href="<?php echo esc_url($permalink); ?>" tabindex="-1" aria-hidden="true">
+    <a class="yktmvm-article-card__media" href="<?php echo esc_url($permalink); ?>" tabindex="-1" aria-hidden="true">
+        <?php if (has_post_thumbnail($postId)) : ?>
             <?php
             echo get_the_post_thumbnail($postId, 'yktmvm-article-card', [
                 'class'          => 'yktmvm-article-card__img',
@@ -34,8 +34,13 @@ $excerpt     = wp_strip_all_tags((string) get_the_excerpt($postId));
                 'referrerpolicy' => 'no-referrer',
             ]);
             ?>
-        </a>
-    <?php endif; ?>
+        <?php else : ?>
+            <div class="yktmvm-article-card__fallback">
+                <?php echo ComponentRenderer::icon('car', 32); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                <span><?php echo esc_html($primaryCat instanceof \WP_Term ? $primaryCat->name : __('مجله فونیکس ۵۰۱', 'yktmvm')); ?></span>
+            </div>
+        <?php endif; ?>
+    </a>
 
     <div class="yktmvm-article-card__body">
         <div class="yktmvm-meta-row">

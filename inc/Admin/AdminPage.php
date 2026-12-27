@@ -223,12 +223,12 @@ final class AdminPage
             $this->textareaRow('branding', 'footer_description', __('معرفی کوتاه فوتر', 'yktmvm'), (string) $b['footer_description']);
         } elseif ($tab === 'colors') {
             $c = $opts['colors'];
-            $this->colorRow('colors', 'primary', __('آبی اصلی برند (Primary Blue)', 'yktmvm'), (string) $c['primary']);
-            $this->colorRow('colors', 'navy', __('سرمه‌ای عمیق (Deep Navy)', 'yktmvm'), (string) $c['navy']);
-            $this->colorRow('colors', 'electric', __('آبی الکتریک (Electric Blue)', 'yktmvm'), (string) $c['electric']);
-            $this->colorRow('colors', 'surface', __('خاکستری روشن سطوح (Soft Gray)', 'yktmvm'), (string) $c['surface']);
-            $this->colorRow('colors', 'charcoal', __('زغالی متن (Charcoal)', 'yktmvm'), (string) $c['charcoal']);
-            $this->colorRow('colors', 'accent', __('طلایی پریمیوم (Premium Accent)', 'yktmvm'), (string) $c['accent']);
+            $this->colorRow('colors', 'primary', __('آبی اصلی برند (Brand Blue)', 'yktmvm'), (string) $c['primary']);
+            $this->colorRow('colors', 'navy', __('سرمه‌ای عمیق / تیترها (Deep Ink)', 'yktmvm'), (string) $c['navy']);
+            $this->colorRow('colors', 'electric', __('آبی آسمانی مکمل (Accent Sky Blue)', 'yktmvm'), (string) $c['electric']);
+            $this->colorRow('colors', 'surface', __('سطوح روشن ثانویه (Soft Surface)', 'yktmvm'), (string) $c['surface']);
+            $this->colorRow('colors', 'charcoal', __('رنگ متن اصلی (Body Ink)', 'yktmvm'), (string) $c['charcoal']);
+            $this->colorRow('colors', 'accent', __('رنگ تأکید بخش‌های تیره (Accent)', 'yktmvm'), (string) $c['accent']);
         } elseif ($tab === 'homepage') {
             $h = $opts['homepage'];
             $this->checkboxRow('homepage', 'show_quick_nav', __('نمایش نوار دسترسی سریع خدمات و درخواست', 'yktmvm'), (bool) $h['show_quick_nav']);

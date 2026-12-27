@@ -75,7 +75,7 @@
 }
 
 .yktmvm-account-nav__item.is-active a {
-    background-color: rgba(8, 104, 181, 0.09);
+    background-color: var(--yktmvm-primary-soft);
     color: var(--yktmvm-primary);
     font-weight: 700;
 }

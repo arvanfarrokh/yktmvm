@@ -44,12 +44,12 @@ final class SettingsSchema
                 'footer_description'  => 'نمایندگی فونیکس ۵۰۱ اصفهان؛ سامانه معرفی خودروهای فونیکس، ثبت درخواست فروش و خدمات پس از فروش.',
             ],
             'colors'          => [
-                'primary'  => '#0868B5',
-                'navy'     => '#071B32',
-                'electric' => '#20A9F5',
-                'surface'  => '#F3F5F7',
-                'charcoal' => '#202832',
-                'accent'   => '#D6A85F',
+                'primary'  => '#0F6CBD',
+                'navy'     => '#172536',
+                'electric' => '#18A6C9',
+                'surface'  => '#F1F5F9',
+                'charcoal' => '#273444',
+                'accent'   => '#18A6C9',
             ],
             'homepage'        => [
                 'show_quick_nav'        => true,

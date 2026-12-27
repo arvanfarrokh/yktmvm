@@ -1,80 +1,97 @@
 /**
  * FOWNIX 501 — Layer C Design System Tokens (`tokens.css`).
  *
- * Brand Palette:
- *   Primary Blue  : #0868B5
- *   Deep Navy     : #071B32
- *   Electric Blue : #20A9F5
- *   Pure White    : #FFFFFF
- *   Soft Gray     : #F3F5F7
- *   Charcoal      : #202832
- *   Premium Gold  : #D6A85F
+ * Direction: Modern Automotive — Light Premium
+ *
+ * Brand & Neutral Palette:
+ *   Brand Blue       : #0F6CBD  (Primary brand & key actions)
+ *   Brand Blue Hover : #0B569A  (Primary hover state)
+ *   Deep Ink         : #172536  (Headings, high emphasis & strategic dark sections)
+ *   Warm White       : #FAFBFC  (Main bright page canvas)
+ *   Pure White       : #FFFFFF  (Elevated cards, header & inputs)
+ *   Soft Surface     : #F1F5F9  (Secondary sections & subtle containers)
+ *   Border           : #E2E8F0  (Dividers & subtle card boundaries)
+ *   Muted Text       : #64748B  (Secondary text on white/warm-white)
+ *   Accent Sky Blue  : #18A6C9  (Limited complementary emphasis)
  *
  * Dynamically overridable via Layer D `TokenCssGenerator`.
  */
 
 :root {
-    /* Core Brand Palette */
-    --yktmvm-primary: #0868B5;
-    --yktmvm-primary-hover: #065597;
-    --yktmvm-navy: #071B32;
-    --yktmvm-navy-elevated: #0D2645;
-    --yktmvm-electric: #20A9F5;
-    --yktmvm-white: #FFFFFF;
-    --yktmvm-surface-soft: #F3F5F7;
-    --yktmvm-charcoal: #202832;
-    --yktmvm-accent: #D6A85F;
+    /* Core Brand & Neutral Palette */
+    --yktmvm-primary: #0F6CBD;
+    --yktmvm-primary-hover: #0B569A;
+    --yktmvm-primary-soft: #EDF5FC;
+    --yktmvm-primary-ring: rgba(15, 108, 189, 0.16);
+    --yktmvm-navy: #172536;
+    --yktmvm-navy-elevated: #203248;
+    --yktmvm-electric: #18A6C9;
+    --yktmvm-accent: #18A6C9;
+    --yktmvm-accent-ink: #0D7A96;
 
-    /* Derived Neutral & Semantic Scale */
+    /* Bright Surfaces */
+    --yktmvm-bg: #FAFBFC;
+    --yktmvm-white: #FFFFFF;
+    --yktmvm-surface-soft: #F1F5F9;
+
+    /* Ink & Typography Colors */
+    --yktmvm-charcoal: #273444;
     --yktmvm-ink: var(--yktmvm-charcoal);
-    --yktmvm-ink-muted: #556270;
-    --yktmvm-ink-subtle: #6D7A88;
-    --yktmvm-border: #DCE2E8;
-    --yktmvm-border-strong: #C5CFD9;
+    --yktmvm-ink-muted: #64748B;
+    --yktmvm-ink-muted-strong: #526277;
+
+    /* Borders */
+    --yktmvm-border: #E2E8F0;
+    --yktmvm-border-strong: #CBD5E1;
     --yktmvm-border-dark: rgba(255, 255, 255, 0.14);
 
-    --yktmvm-success: #117A4B;
-    --yktmvm-success-bg: #ECF8F2;
-    --yktmvm-error: #B42318;
+    /* Semantic Status Scale (WCAG AA Verified) */
+    --yktmvm-success: #0F764A;
+    --yktmvm-success-bg: #ECFDF5;
+    --yktmvm-error: #B91C1C;
     --yktmvm-error-bg: #FEF2F2;
-    --yktmvm-warning: #9A6700;
-    --yktmvm-warning-bg: #FFF9EB;
+    --yktmvm-warning: #A16207;
+    --yktmvm-warning-bg: #FEFCE8;
 
-    /* Typography */
+    /* Typography — Local Vazirmatn RTL Scale */
     --yktmvm-font: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-    --yktmvm-text-xs: 0.75rem;     /* 12px */
-    --yktmvm-text-sm: 0.875rem;    /* 14px */
-    --yktmvm-text-base: 0.96875rem;/* 15.5px */
-    --yktmvm-text-lg: 1.125rem;    /* 18px */
-    --yktmvm-text-xl: 1.375rem;    /* 22px */
-    --yktmvm-text-2xl: 1.75rem;    /* 28px */
-    --yktmvm-text-3xl: clamp(1.85rem, 3.2vw, 2.75rem);
+    --yktmvm-text-xs: 0.78125rem;                  /* 12.5px */
+    --yktmvm-text-sm: 0.875rem;                    /* 14px */
+    --yktmvm-text-md: 0.9375rem;                   /* 15px */
+    --yktmvm-text-base: 1rem;                      /* 16px */
+    --yktmvm-text-lg: 1.125rem;                    /* 18px */
+    --yktmvm-text-xl: 1.375rem;                    /* 22px */
+    --yktmvm-text-2xl: clamp(1.5rem, 2.3vw, 2rem); /* 24px - 32px */
+    --yktmvm-text-3xl: clamp(2rem, 3.5vw, 3rem);   /* 32px - 48px */
 
     /* 8px Spatial Scale */
-    --yktmvm-space-1: 0.25rem;  /* 4px */
-    --yktmvm-space-2: 0.5rem;   /* 8px */
-    --yktmvm-space-3: 0.75rem;  /* 12px */
-    --yktmvm-space-4: 1rem;     /* 16px */
-    --yktmvm-space-5: 1.5rem;   /* 24px */
-    --yktmvm-space-6: 2rem;     /* 32px */
-    --yktmvm-space-7: 3rem;     /* 48px */
-    --yktmvm-space-8: 4.5rem;   /* 72px */
+    --yktmvm-space-1: 0.25rem;   /* 4px */
+    --yktmvm-space-2: 0.5rem;    /* 8px */
+    --yktmvm-space-3: 0.75rem;   /* 12px */
+    --yktmvm-space-4: 1rem;      /* 16px */
+    --yktmvm-space-5: 1.5rem;    /* 24px */
+    --yktmvm-space-6: 2rem;      /* 32px */
+    --yktmvm-space-7: 3.25rem;   /* 52px */
+    --yktmvm-space-8: 4.75rem;   /* 76px */
 
-    /* Geometry & Depth */
-    --yktmvm-radius-sm: 6px;
-    --yktmvm-radius-md: 10px;
-    --yktmvm-radius-lg: 14px;
-    --yktmvm-shadow-sm: 0 2px 8px rgba(7, 27, 50, 0.05);
-    --yktmvm-shadow-md: 0 10px 28px rgba(7, 27, 50, 0.08);
-    --yktmvm-shadow-lg: 0 20px 50px rgba(7, 27, 50, 0.16);
+    /* Geometry & Soft Depth */
+    --yktmvm-radius-xs: 10px;
+    --yktmvm-radius-sm: 14px;
+    --yktmvm-radius-md: 20px;
+    --yktmvm-radius-lg: 24px;
+    --yktmvm-shadow-xs: 0 1px 3px rgba(23, 37, 54, 0.04);
+    --yktmvm-shadow-sm: 0 4px 16px rgba(23, 37, 54, 0.05), 0 1px 3px rgba(23, 37, 54, 0.03);
+    --yktmvm-shadow-md: 0 14px 36px rgba(23, 37, 54, 0.08), 0 4px 12px rgba(23, 37, 54, 0.04);
+    --yktmvm-shadow-lg: 0 24px 60px rgba(23, 37, 54, 0.14);
+    --yktmvm-shadow-primary: 0 8px 20px rgba(15, 108, 189, 0.22);
 
     /* Layout Constants */
-    --yktmvm-container: 1240px;
-    --yktmvm-container-narrow: 840px;
-    --yktmvm-header-h: 72px;
+    --yktmvm-container: 1280px;
+    --yktmvm-container-narrow: 860px;
+    --yktmvm-header-h: 76px;
     --yktmvm-bottom-bar-h: 66px;
 
-    /* Motion */
-    --yktmvm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Restrained Motion */
+    --yktmvm-ease: cubic-bezier(0.16, 1, 0.3, 1);
     --yktmvm-duration: 180ms;
 }

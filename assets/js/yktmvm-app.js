@@ -225,6 +225,11 @@
 
         if (window.visualViewport) {
             var baseHeight = window.innerHeight;
+            window.addEventListener('orientationchange', function () {
+                window.setTimeout(function () {
+                    baseHeight = window.innerHeight;
+                }, 250);
+            });
             window.visualViewport.addEventListener('resize', function () {
                 if (window.innerWidth > 1024) {
                     bar.classList.remove('is-keyboard-open');

@@ -31,25 +31,50 @@ final class ComponentRenderer
 
     /**
      * Single-line Brand Wordmark compliant with the 3-zone Top Bar Contract.
+     *
+     * Supports white transparent `fownix-logo.webp` (if present in `assets/images/` or uploaded as custom logo)
+     * inside a high-contrast Deep Ink container on light surfaces and directly on dark surfaces.
      */
     public static function renderBrandMark(bool $light = false): void
     {
-        if (! $light && has_custom_logo()) {
-            the_custom_logo();
-            return;
-        }
-
         $brandName = trim((string) yktmvm_setting('branding.brand_name', 'فونیکس ۵۰۱'));
         if ($brandName === '') {
             $brandName = 'فونیکس ۵۰۱';
         }
-        $cls = $light ? 'yktmvm-brand yktmvm-brand--light' : 'yktmvm-brand';
+
+        $cls           = $light ? 'yktmvm-brand yktmvm-brand--light' : 'yktmvm-brand';
+        $localLogoPath = YKTMVM_DIR . '/assets/images/fownix-logo.webp';
+        $hasLocalLogo  = is_readable($localLogoPath);
+
+        if ($hasLocalLogo) {
+            $logoUrl = YKTMVM_URI . '/assets/images/fownix-logo.webp';
+            ?>
+            <a class="<?php echo esc_attr($cls . ' yktmvm-brand--logo'); ?>" href="<?php echo esc_url(home_url('/')); ?>" rel="home" aria-label="<?php echo esc_attr($brandName); ?>">
+                <span class="yktmvm-brand__logo-frame">
+                    <img
+                        src="<?php echo esc_url($logoUrl); ?>"
+                        alt="<?php echo esc_attr($brandName); ?>"
+                        class="yktmvm-brand__logo-img"
+                        decoding="async"
+                    />
+                </span>
+            </a>
+            <?php
+            return;
+        }
+
+        if (! $light && has_custom_logo()) {
+            echo '<div class="yktmvm-brand yktmvm-brand--custom-logo">';
+            the_custom_logo();
+            echo '</div>';
+            return;
+        }
         ?>
         <a class="<?php echo esc_attr($cls); ?>" href="<?php echo esc_url(home_url('/')); ?>" rel="home" aria-label="<?php echo esc_attr($brandName); ?>">
-            <svg class="yktmvm-brand__emblem" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <rect width="36" height="36" rx="8" fill="<?php echo $light ? '#102A49' : '#071B32'; ?>" />
+            <svg class="yktmvm-brand__emblem" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect width="36" height="36" rx="10" fill="<?php echo $light ? 'var(--yktmvm-navy-elevated, #203248)' : 'var(--yktmvm-navy, #172536)'; ?>" />
                 <path d="M9.5 25V11H26.5V14.6H13.6V17.1H24V20.5H13.6V25H9.5Z" fill="#FFFFFF" />
-                <rect x="21.5" y="22.4" width="5" height="2.6" rx="1.3" fill="#D6A85F" />
+                <rect x="21.5" y="22.4" width="5" height="2.6" rx="1.3" fill="var(--yktmvm-accent, #18A6C9)" />
             </svg>
             <span class="yktmvm-brand__title"><?php echo esc_html($brandName); ?></span>
         </a>
@@ -159,6 +184,8 @@ final class ComponentRenderer
             'request'    => '<svg ' . $attrs . '><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>',
             'user'       => '<svg ' . $attrs . '><circle cx="12" cy="8" r="4"/><path d="M4 20c1.6-3.8 5-5 8-5s6.4 1.2 8 5"/></svg>',
             'car'        => '<svg ' . $attrs . '><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>',
+            'wrench'     => '<svg ' . $attrs . '><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.4 1.4 0 1 0 2 2l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.1 2.1-2-2 2.1-2.1z"/></svg>',
+            'swap'       => '<svg ' . $attrs . '><path d="M7 7h12l-3-3"/><path d="M17 17H5l3 3"/><path d="M16 10l3-3"/><path d="M8 14l-3 3"/></svg>',
             'menu'       => '<svg ' . $attrs . '><line x1="4" x2="20" y1="7" y2="7"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="17" y2="17"/></svg>',
             'close'      => '<svg ' . $attrs . '><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
             'arrow-left' => '<svg ' . $attrs . '><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',

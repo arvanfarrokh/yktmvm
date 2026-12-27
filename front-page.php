@@ -2,6 +2,7 @@
 /**
  * FOWNIX 501 — Flagship Automotive Homepage (`front-page.php`).
  *
+ * Direction: Modern Automotive — Light Premium
  * Distinct architectural section rhythms controlled via Layer D SettingsRepository.
  * Zero fabricated vehicle specs, prices, stats, contact numbers, or testimonials.
  *
@@ -43,11 +44,11 @@ if ($showroomImg === '') {
 }
 ?>
 
-<!-- 1. Cinematic Automotive Hero (Deep Navy Architectural Canvas) -->
+<!-- 1. Modern Automotive Light Premium Hero -->
 <section class="yktmvm-hero" aria-labelledby="yktmvm-hero-title">
     <div class="yktmvm-container yktmvm-hero__grid">
         <div class="yktmvm-hero__copy">
-            <p class="yktmvm-eyebrow yktmvm-eyebrow--gold"><?php echo esc_html($heroEyebrow); ?></p>
+            <p class="yktmvm-eyebrow"><?php echo esc_html($heroEyebrow); ?></p>
             <h1 id="yktmvm-hero-title" class="yktmvm-hero__title">
                 <?php echo esc_html($heroHeadline); ?>
             </h1>
@@ -59,7 +60,7 @@ if ($showroomImg === '') {
                     <span><?php echo esc_html($heroPrimary); ?></span>
                     <?php echo ComponentRenderer::icon('arrow-left', 17); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                 </a>
-                <a class="yktmvm-btn yktmvm-btn--outline-light yktmvm-btn--lg" href="<?php echo esc_url($requestUrl); ?>">
+                <a class="yktmvm-btn yktmvm-btn--ghost yktmvm-btn--lg" href="<?php echo esc_url($requestUrl); ?>">
                     <?php echo esc_html($heroSecondary); ?>
                 </a>
             </div>
@@ -78,29 +79,61 @@ if ($showroomImg === '') {
 </section>
 
 <?php if ((bool) $settings->get('homepage.show_quick_nav', true)) : ?>
-    <!-- 2. Quick Service & Request Navigation Strip -->
+    <!-- 2. Quick Service & Request Action Cards -->
     <section class="yktmvm-quick-strip" aria-label="<?php esc_attr_e('مسیرهای سریع خدمات و درخواست', 'yktmvm'); ?>">
         <div class="yktmvm-container">
             <div class="yktmvm-quick-strip__grid">
                 <a class="yktmvm-quick-item" href="<?php echo esc_url($shopUrl); ?>">
-                    <span class="yktmvm-quick-item__num">۰۱</span>
+                    <span class="yktmvm-quick-item__head">
+                        <span class="yktmvm-quick-item__icon" aria-hidden="true">
+                            <?php echo ComponentRenderer::icon('car', 20); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </span>
+                        <span class="yktmvm-quick-item__num">۰۱</span>
+                    </span>
                     <span class="yktmvm-quick-item__title"><?php esc_html_e('ثبت نام خودرو', 'yktmvm'); ?></span>
                     <span class="yktmvm-quick-item__desc"><?php esc_html_e('انتخاب مدل فونیکس و ثبت درخواست فروش', 'yktmvm'); ?></span>
+                    <span class="yktmvm-quick-item__arrow" aria-hidden="true">
+                        <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </span>
                 </a>
                 <a class="yktmvm-quick-item" href="<?php echo esc_url($servicesUrl); ?>">
-                    <span class="yktmvm-quick-item__num">۰۲</span>
+                    <span class="yktmvm-quick-item__head">
+                        <span class="yktmvm-quick-item__icon" aria-hidden="true">
+                            <?php echo ComponentRenderer::icon('wrench', 20); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </span>
+                        <span class="yktmvm-quick-item__num">۰۲</span>
+                    </span>
                     <span class="yktmvm-quick-item__title"><?php esc_html_e('سرویس و خدمات', 'yktmvm'); ?></span>
                     <span class="yktmvm-quick-item__desc"><?php esc_html_e('سرویس‌های دوره‌ای و پشتیبانی پس از فروش', 'yktmvm'); ?></span>
+                    <span class="yktmvm-quick-item__arrow" aria-hidden="true">
+                        <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </span>
                 </a>
                 <a class="yktmvm-quick-item" href="<?php echo esc_url($shopUrl); ?>">
-                    <span class="yktmvm-quick-item__num">۰۳</span>
+                    <span class="yktmvm-quick-item__head">
+                        <span class="yktmvm-quick-item__icon" aria-hidden="true">
+                            <?php echo ComponentRenderer::icon('request', 20); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </span>
+                        <span class="yktmvm-quick-item__num">۰۳</span>
+                    </span>
                     <span class="yktmvm-quick-item__title"><?php esc_html_e('خرید و فروش', 'yktmvm'); ?></span>
                     <span class="yktmvm-quick-item__desc"><?php esc_html_e('مشاوره شفاف خرید و فروش مدل‌های فونیکس', 'yktmvm'); ?></span>
+                    <span class="yktmvm-quick-item__arrow" aria-hidden="true">
+                        <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </span>
                 </a>
                 <a class="yktmvm-quick-item" href="<?php echo esc_url($requestUrl); ?>">
-                    <span class="yktmvm-quick-item__num">۰۴</span>
+                    <span class="yktmvm-quick-item__head">
+                        <span class="yktmvm-quick-item__icon" aria-hidden="true">
+                            <?php echo ComponentRenderer::icon('swap', 20); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </span>
+                        <span class="yktmvm-quick-item__num">۰۴</span>
+                    </span>
                     <span class="yktmvm-quick-item__title"><?php esc_html_e('طرح جایگزینی', 'yktmvm'); ?></span>
                     <span class="yktmvm-quick-item__desc"><?php esc_html_e('ثبت درخواست بررسی و جایگزینی خودرو', 'yktmvm'); ?></span>
+                    <span class="yktmvm-quick-item__arrow" aria-hidden="true">
+                        <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                    </span>
                 </a>
             </div>
         </div>
@@ -160,51 +193,84 @@ if ($showroomImg === '') {
     </section>
 <?php endif; ?>
 
-<?php if ((bool) $settings->get('homepage.show_intro', true) || (bool) $settings->get('homepage.show_showroom', true)) : ?>
+<?php
+$showIntro    = (bool) $settings->get('homepage.show_intro', true);
+$showShowroom = (bool) $settings->get('homepage.show_showroom', true);
+if ($showIntro || $showShowroom) :
+    $splitClass = ($showIntro && $showShowroom)
+        ? 'yktmvm-container yktmvm-split-showcase'
+        : 'yktmvm-container yktmvm-split-showcase yktmvm-split-showcase--single';
+    ?>
     <!-- 4. Dealership Introduction & Architectural Showroom Composition -->
     <section class="yktmvm-section yktmvm-section--surface" aria-labelledby="yktmvm-dealership-title">
-        <div class="yktmvm-container yktmvm-split-showcase">
-            <div class="yktmvm-split-showcase__copy">
-                <p class="yktmvm-eyebrow"><?php esc_html_e('نمایندگی فونیکس ۵۰۱ اصفهان', 'yktmvm'); ?></p>
-                <h2 id="yktmvm-dealership-title" class="yktmvm-section-head__title">
-                    <?php esc_html_e('فرایند شفاف انتخاب خودرو تا پیگیری خدمات پس از فروش', 'yktmvm'); ?>
-                </h2>
-                <p class="yktmvm-split-showcase__desc">
-                    <?php esc_html_e('در نمایندگی فونیکس ۵۰۱ اصفهان، تجربه خریدار از لحظه جستجو و بررسی مشخصات خودرو تا ثبت آنلاین درخواست و پیگیری وضعیت در حساب کاربری، به‌صورت یکپارچه و قابل رهگیری طراحی شده است.', 'yktmvm'); ?>
-                </p>
-                <ul class="yktmvm-feature-list">
-                    <li><?php esc_html_e('جستجوی تخصصی فارسی در میان مدل‌ها، تیپ‌ها و خدمات نمایندگی', 'yktmvm'); ?></li>
-                    <li><?php esc_html_e('ثبت یکپارچه درخواست ثبت‌نام، سرویس، خرید و فروش و طرح جایگزینی', 'yktmvm'); ?></li>
-                    <li><?php esc_html_e('پیگیری لحظه‌ای وضعیت درخواست‌ها از طریق پنل اختصاصی مشتریان', 'yktmvm'); ?></li>
-                </ul>
-                <div class="yktmvm-split-showcase__actions">
-                    <a class="yktmvm-btn yktmvm-btn--primary" href="<?php echo esc_url($aboutUrl); ?>">
-                        <?php esc_html_e('آشنایی بیشتر با نمایندگی ۵۰۱', 'yktmvm'); ?>
-                    </a>
+        <div class="<?php echo esc_attr($splitClass); ?>">
+            <?php if ($showIntro) : ?>
+                <div class="yktmvm-split-showcase__copy">
+                    <p class="yktmvm-eyebrow"><?php esc_html_e('نمایندگی فونیکس ۵۰۱ اصفهان', 'yktmvm'); ?></p>
+                    <h2 id="yktmvm-dealership-title" class="yktmvm-section-head__title">
+                        <?php esc_html_e('فرایند شفاف انتخاب خودرو تا پیگیری خدمات پس از فروش', 'yktmvm'); ?>
+                    </h2>
+                    <p class="yktmvm-split-showcase__desc">
+                        <?php esc_html_e('در نمایندگی فونیکس ۵۰۱ اصفهان، تجربه خریدار از لحظه جستجو و بررسی مشخصات خودرو تا ثبت آنلاین درخواست و پیگیری وضعیت در حساب کاربری، به‌صورت یکپارچه و قابل رهگیری طراحی شده است.', 'yktmvm'); ?>
+                    </p>
+                    <ul class="yktmvm-feature-list">
+                        <li>
+                            <span class="yktmvm-feature-list__icon" aria-hidden="true">
+                                <?php echo ComponentRenderer::icon('check', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            </span>
+                            <span><?php esc_html_e('جستجوی تخصصی فارسی در میان مدل‌ها، تیپ‌ها و خدمات نمایندگی', 'yktmvm'); ?></span>
+                        </li>
+                        <li>
+                            <span class="yktmvm-feature-list__icon" aria-hidden="true">
+                                <?php echo ComponentRenderer::icon('check', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            </span>
+                            <span><?php esc_html_e('ثبت یکپارچه درخواست ثبت‌نام، سرویس، خرید و فروش و طرح جایگزینی', 'yktmvm'); ?></span>
+                        </li>
+                        <li>
+                            <span class="yktmvm-feature-list__icon" aria-hidden="true">
+                                <?php echo ComponentRenderer::icon('check', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            </span>
+                            <span><?php esc_html_e('پیگیری لحظه‌ای وضعیت درخواست‌ها از طریق پنل اختصاصی مشتریان', 'yktmvm'); ?></span>
+                        </li>
+                    </ul>
+                    <div class="yktmvm-split-showcase__actions">
+                        <a class="yktmvm-btn yktmvm-btn--primary" href="<?php echo esc_url($aboutUrl); ?>">
+                            <span><?php esc_html_e('آشنایی بیشتر با نمایندگی ۵۰۱', 'yktmvm'); ?></span>
+                            <?php echo ComponentRenderer::icon('arrow-left', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </a>
+                    </div>
                 </div>
-            </div>
+            <?php endif; ?>
 
-            <figure class="yktmvm-split-showcase__media">
-                <img
-                    src="<?php echo esc_url($showroomImg); ?>"
-                    alt="<?php esc_attr_e('فضای شوروم و پذیرایی مشتریان نمایندگی فونیکس ۵۰۱ اصفهان', 'yktmvm'); ?>"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                />
-            </figure>
+            <?php if ($showShowroom) : ?>
+                <figure class="yktmvm-split-showcase__media">
+                    <img
+                        src="<?php echo esc_url($showroomImg); ?>"
+                        alt="<?php esc_attr_e('فضای شوروم و پذیرایی مشتریان نمایندگی فونیکس ۵۰۱ اصفهان', 'yktmvm'); ?>"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                    />
+                </figure>
+            <?php endif; ?>
         </div>
     </section>
 <?php endif; ?>
 
 <?php if ((bool) $settings->get('homepage.show_opportunities', true)) : ?>
-    <!-- 5. Four Request Opportunities (Editorial Architectural Band) -->
-    <section class="yktmvm-section yktmvm-section--navy" aria-labelledby="yktmvm-opps-title">
+    <!-- 5. Four Request Opportunities (Light Premium Structured Pillars) -->
+    <section class="yktmvm-section yktmvm-section--white" aria-labelledby="yktmvm-opps-title">
         <div class="yktmvm-container">
-            <header class="yktmvm-section-head">
-                <p class="yktmvm-eyebrow yktmvm-eyebrow--gold"><?php esc_html_e('فرصت‌ها و خدمات نمایندگی', 'yktmvm'); ?></p>
-                <h2 id="yktmvm-opps-title" class="yktmvm-section-head__title yktmvm-section-head__title--light">
-                    <?php esc_html_e('چهار مسیر تخصصی ثبت درخواست در فونیکس ۵۰۱', 'yktmvm'); ?>
-                </h2>
+            <header class="yktmvm-section-head yktmvm-section-head--split">
+                <div>
+                    <p class="yktmvm-eyebrow"><?php esc_html_e('فرصت‌ها و خدمات نمایندگی', 'yktmvm'); ?></p>
+                    <h2 id="yktmvm-opps-title" class="yktmvm-section-head__title">
+                        <?php esc_html_e('چهار مسیر تخصصی ثبت درخواست در فونیکس ۵۰۱', 'yktmvm'); ?>
+                    </h2>
+                </div>
+                <a class="yktmvm-link-inline" href="<?php echo esc_url($requestUrl); ?>">
+                    <span><?php esc_html_e('ورود به صفحه ثبت درخواست', 'yktmvm'); ?></span>
+                    <?php echo ComponentRenderer::icon('arrow-left', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                </a>
             </header>
 
             <div class="yktmvm-opps-grid">
@@ -212,21 +278,45 @@ if ($showroomImg === '') {
                     <span class="yktmvm-opp-card__num">۰۱</span>
                     <h3 class="yktmvm-opp-card__title"><?php esc_html_e('ثبت نام', 'yktmvm'); ?></h3>
                     <p class="yktmvm-opp-card__desc"><?php esc_html_e('ثبت درخواست رسمی برای بخشنامه‌ها و شرایط ثبت‌نام مدل‌های فونیکس با پیگیری اختصاصی کارشناسان فروش.', 'yktmvm'); ?></p>
+                    <div class="yktmvm-opp-card__foot">
+                        <a class="yktmvm-link-inline" href="<?php echo esc_url($shopUrl); ?>">
+                            <span><?php esc_html_e('مشاهده مدل‌ها', 'yktmvm'); ?></span>
+                            <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </a>
+                    </div>
                 </article>
                 <article class="yktmvm-opp-card">
                     <span class="yktmvm-opp-card__num">۰۲</span>
                     <h3 class="yktmvm-opp-card__title"><?php esc_html_e('سرویس', 'yktmvm'); ?></h3>
                     <p class="yktmvm-opp-card__desc"><?php esc_html_e('درخواست پذیرش سرویس دوره‌ای، عیب‌یابی تخصصی و خدمات پس از فروش استاندارد نمایندگی.', 'yktmvm'); ?></p>
+                    <div class="yktmvm-opp-card__foot">
+                        <a class="yktmvm-link-inline" href="<?php echo esc_url($servicesUrl); ?>">
+                            <span><?php esc_html_e('خدمات پس از فروش', 'yktmvm'); ?></span>
+                            <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </a>
+                    </div>
                 </article>
                 <article class="yktmvm-opp-card">
                     <span class="yktmvm-opp-card__num">۰۳</span>
                     <h3 class="yktmvm-opp-card__title"><?php esc_html_e('خرید و فروش', 'yktmvm'); ?></h3>
                     <p class="yktmvm-opp-card__desc"><?php esc_html_e('مشاوره تخصصی انتخاب تیپ مناسب و ثبت درخواست خرید یا فروش خودروهای فونیکس.', 'yktmvm'); ?></p>
+                    <div class="yktmvm-opp-card__foot">
+                        <a class="yktmvm-link-inline" href="<?php echo esc_url($shopUrl); ?>">
+                            <span><?php esc_html_e('بررسی خودروها', 'yktmvm'); ?></span>
+                            <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </a>
+                    </div>
                 </article>
                 <article class="yktmvm-opp-card">
                     <span class="yktmvm-opp-card__num">۰۴</span>
                     <h3 class="yktmvm-opp-card__title"><?php esc_html_e('طرح جایگزینی', 'yktmvm'); ?></h3>
                     <p class="yktmvm-opp-card__desc"><?php esc_html_e('ثبت درخواست ارزیابی خودروی فعلی و استفاده از طرح‌های جایگزینی با مدل‌های جدید فونیکس.', 'yktmvm'); ?></p>
+                    <div class="yktmvm-opp-card__foot">
+                        <a class="yktmvm-link-inline" href="<?php echo esc_url($requestUrl); ?>">
+                            <span><?php esc_html_e('ثبت درخواست جایگزینی', 'yktmvm'); ?></span>
+                            <?php echo ComponentRenderer::icon('arrow-left', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                        </a>
+                    </div>
                 </article>
             </div>
         </div>
@@ -316,12 +406,12 @@ if ((bool) $settings->get('homepage.show_testimonials', true) && ! empty($testim
 <?php endif; ?>
 
 <?php if ((bool) $settings->get('homepage.show_contact_band', true)) : ?>
-    <!-- 8. Contact & Sales Support Band -->
+    <!-- 8. Strategic Deep Ink Contact & Sales Support Band -->
     <section class="yktmvm-section yktmvm-section--cta" aria-labelledby="yktmvm-contact-band-title">
         <div class="yktmvm-container">
             <div class="yktmvm-cta-band">
                 <div class="yktmvm-cta-band__copy">
-                    <p class="yktmvm-eyebrow yktmvm-eyebrow--gold"><?php esc_html_e('پشتیبانی فروش و مشاوره', 'yktmvm'); ?></p>
+                    <p class="yktmvm-eyebrow yktmvm-eyebrow--sky"><?php esc_html_e('پشتیبانی فروش و مشاوره', 'yktmvm'); ?></p>
                     <h2 id="yktmvm-contact-band-title" class="yktmvm-cta-band__title">
                         <?php esc_html_e('آماده انتخاب خودرو یا ثبت درخواست در نمایندگی فونیکس ۵۰۱ هستید؟', 'yktmvm'); ?>
                     </h2>
@@ -331,7 +421,8 @@ if ((bool) $settings->get('homepage.show_testimonials', true) && ! empty($testim
                 </div>
                 <div class="yktmvm-cta-band__actions">
                     <a class="yktmvm-btn yktmvm-btn--primary yktmvm-btn--lg" href="<?php echo esc_url($shopUrl); ?>">
-                        <?php esc_html_e('انتخاب خودرو و ثبت درخواست', 'yktmvm'); ?>
+                        <span><?php esc_html_e('انتخاب خودرو و ثبت درخواست', 'yktmvm'); ?></span>
+                        <?php echo ComponentRenderer::icon('arrow-left', 17); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                     </a>
                     <a class="yktmvm-btn yktmvm-btn--outline-light yktmvm-btn--lg" href="<?php echo esc_url($contactUrl); ?>">
                         <?php esc_html_e('ارتباط با نمایندگی', 'yktmvm'); ?>

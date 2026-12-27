@@ -1,5 +1,7 @@
 /**
  * FOWNIX 501 — Layer C Base & RTL Typographic Foundation (`base.css`).
+ *
+ * Direction: Modern Automotive — Light Premium
  */
 
 *,
@@ -20,11 +22,12 @@ body.yktmvm-body {
     padding: 0;
     font-family: var(--yktmvm-font);
     font-size: var(--yktmvm-text-base);
-    line-height: 1.75;
+    line-height: 1.8;
     color: var(--yktmvm-ink);
-    background-color: var(--yktmvm-white);
+    background-color: var(--yktmvm-bg);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 body.yktmvm-overlay-open {
@@ -69,8 +72,15 @@ h5,
 h6 {
     margin: 0 0 var(--yktmvm-space-3);
     font-weight: 700;
-    line-height: 1.32;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
     color: var(--yktmvm-navy);
+}
+
+h1,
+h2,
+h3 {
+    text-wrap: balance;
 }
 
 p {
@@ -81,9 +91,16 @@ p:last-child {
     margin-bottom: 0;
 }
 
+/* WCAG AA Focus Indicator (5.38:1 on light surfaces, 5.42:1 on Deep Ink surfaces) */
 :focus-visible {
-    outline: 2px solid var(--yktmvm-electric);
+    outline: 2px solid var(--yktmvm-primary);
     outline-offset: 2px;
+}
+
+.yktmvm-section--navy :focus-visible,
+.yktmvm-cta-band :focus-visible,
+.yktmvm-footer :focus-visible {
+    outline-color: var(--yktmvm-accent);
 }
 
 .yktmvm-skip-link,
@@ -112,6 +129,7 @@ p:last-child {
     color: var(--yktmvm-white);
     border-radius: var(--yktmvm-radius-sm);
     font-weight: 600;
+    box-shadow: var(--yktmvm-shadow-md);
 }
 
 /* Containers & Sections */
@@ -132,11 +150,17 @@ p:last-child {
 
 .yktmvm-section {
     padding-block: var(--yktmvm-space-8);
+    background-color: var(--yktmvm-bg);
+}
+
+.yktmvm-section--white {
     background-color: var(--yktmvm-white);
+    border-block: 1px solid var(--yktmvm-border);
 }
 
 .yktmvm-section--surface {
     background-color: var(--yktmvm-surface-soft);
+    --yktmvm-ink-muted: var(--yktmvm-ink-muted-strong);
 }
 
 .yktmvm-section--navy {
@@ -146,7 +170,7 @@ p:last-child {
 
 .yktmvm-section--cta {
     padding-block: var(--yktmvm-space-7);
-    background-color: var(--yktmvm-white);
+    background-color: var(--yktmvm-bg);
 }
 
 /* Responsive Grids */
@@ -161,19 +185,39 @@ p:last-child {
 
 .yktmvm-grid--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
 }
 
 /* Eyebrows & Section Headings */
 .yktmvm-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
     margin: 0 0 var(--yktmvm-space-2);
     font-size: var(--yktmvm-text-xs);
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.015em;
     color: var(--yktmvm-primary);
 }
 
-.yktmvm-eyebrow--gold {
+.yktmvm-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--yktmvm-primary);
+    flex-shrink: 0;
+}
+
+.yktmvm-eyebrow--gold,
+.yktmvm-eyebrow--sky {
     color: var(--yktmvm-accent);
+}
+
+.yktmvm-eyebrow--gold::before,
+.yktmvm-eyebrow--sky::before {
+    background-color: var(--yktmvm-accent);
 }
 
 .yktmvm-section-head {
@@ -227,6 +271,10 @@ p:last-child {
     text-underline-offset: 4px;
 }
 
+.yktmvm-prose a:hover {
+    color: var(--yktmvm-primary-hover);
+}
+
 /* Selective Gutenberg Editorial Block Styling (Blog Posts & Standard Pages) */
 .yktmvm-prose .wp-block-quote {
     margin: var(--yktmvm-space-5) 0;
@@ -242,7 +290,7 @@ p:last-child {
     margin-top: var(--yktmvm-space-2);
     font-size: var(--yktmvm-text-xs);
     font-style: normal;
-    color: var(--yktmvm-ink-muted);
+    color: var(--yktmvm-ink-muted-strong);
 }
 
 .yktmvm-prose .wp-block-image {
@@ -299,9 +347,10 @@ p:last-child {
     direction: ltr;
     unicode-bidi: embed;
     display: inline-block;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Quiet unboxed metadata rows (strictly zero pill clutter) */
+/* Quiet unboxed metadata rows */
 .yktmvm-meta-row {
     display: flex;
     flex-wrap: wrap;
@@ -324,7 +373,7 @@ p:last-child {
     color: var(--yktmvm-border-strong);
 }
 
-/* Bottom Bar Mobile Clearance */
+/* Bottom Bar Mobile Clearance & Tablet Grid */
 @media (max-width: 1024px) {
     body.yktmvm-has-bottom-bar {
         padding-bottom: calc(var(--yktmvm-bottom-bar-h) + env(safe-area-inset-bottom, 0px));
@@ -332,6 +381,7 @@ p:last-child {
 
     .yktmvm-grid--3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--yktmvm-space-5);
     }
 }
 
@@ -347,6 +397,10 @@ p:last-child {
     .yktmvm-grid--2,
     .yktmvm-grid--3 {
         grid-template-columns: 1fr;
+    }
+
+    .yktmvm-section-head {
+        margin-bottom: var(--yktmvm-space-5);
     }
 
     .yktmvm-section-head__title {
