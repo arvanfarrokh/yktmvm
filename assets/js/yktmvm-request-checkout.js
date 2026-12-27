@@ -34,6 +34,7 @@
         var form = shell.querySelector('[data-yktmvm-request-form]');
         var statusBox = shell.querySelector('[data-yktmvm-form-status]');
         var submitBtn = shell.querySelector('[data-yktmvm-submit-btn]');
+        var submitLabelEl = submitBtn ? submitBtn.querySelector('[data-yktmvm-submit-label]') : null;
         var tokenInput = shell.querySelector('[data-yktmvm-submission-token]');
         var successBox = shell.querySelector('[data-yktmvm-success-box]');
         var successOrderEl = shell.querySelector('[data-yktmvm-success-order]');
@@ -63,6 +64,20 @@
             statusBox.hidden = false;
         }
 
+        function setFieldValid(fieldKey, isValid) {
+            if (!form) {
+                return;
+            }
+            var inputs = form.querySelectorAll('[data-yktmvm-field="' + fieldKey + '"]');
+            inputs.forEach(function (inp) {
+                if (isValid) {
+                    inp.classList.add('is-valid');
+                } else {
+                    inp.classList.remove('is-valid');
+                }
+            });
+        }
+
         function setFieldError(fieldKey, errorText) {
             if (!form) {
                 return;
@@ -70,11 +85,12 @@
             var errEl = form.querySelector('[data-yktmvm-error="' + fieldKey + '"]');
             var inputs = form.querySelectorAll('[data-yktmvm-field="' + fieldKey + '"]');
             if (errEl) {
+                var errTextEl = errEl.querySelector('[data-yktmvm-error-text]') || errEl;
                 if (errorText) {
-                    errEl.textContent = errorText;
+                    errTextEl.textContent = errorText;
                     errEl.hidden = false;
                 } else {
-                    errEl.textContent = '';
+                    errTextEl.textContent = '';
                     errEl.hidden = true;
                 }
             }
@@ -82,6 +98,7 @@
                 if (errorText) {
                     inp.setAttribute('aria-invalid', 'true');
                     inp.classList.add('is-invalid');
+                    inp.classList.remove('is-valid');
                 } else {
                     inp.removeAttribute('aria-invalid');
                     inp.classList.remove('is-invalid');
@@ -234,15 +251,21 @@
                 if (normalized.length === 10 && typeof utils.validateNationalId === 'function') {
                     var check = utils.validateNationalId(normalized);
                     setFieldError('yktmvm_national_id', check.valid ? '' : check.error);
+                    setFieldValid('yktmvm_national_id', check.valid);
                 } else {
                     setFieldError('yktmvm_national_id', '');
+                    setFieldValid('yktmvm_national_id', false);
                 }
             });
 
             nidInput.addEventListener('blur', function () {
-                if (nidInput.value.trim() !== '' && typeof utils.validateNationalId === 'function') {
-                    var check = utils.validateNationalId(nidInput.value);
+                var trimmedNid = nidInput.value.trim();
+                if (trimmedNid !== '' && typeof utils.validateNationalId === 'function') {
+                    var check = utils.validateNationalId(trimmedNid);
                     setFieldError('yktmvm_national_id', check.valid ? '' : check.error);
+                    setFieldValid('yktmvm_national_id', check.valid);
+                } else {
+                    setFieldValid('yktmvm_national_id', false);
                 }
             });
         }
@@ -253,15 +276,61 @@
                 if (phoneInput.value !== normalized) {
                     phoneInput.value = normalized;
                 }
-                setFieldError('yktmvm_phone', '');
+                if (normalized.length === 11 && typeof utils.validateIranianPhone === 'function') {
+                    var pCheck = utils.validateIranianPhone(normalized);
+                    setFieldError('yktmvm_phone', pCheck.valid ? '' : pCheck.error);
+                    setFieldValid('yktmvm_phone', pCheck.valid);
+                } else {
+                    setFieldError('yktmvm_phone', '');
+                    setFieldValid('yktmvm_phone', false);
+                }
+            });
+
+            phoneInput.addEventListener('blur', function () {
+                var trimmedPhone = phoneInput.value.trim();
+                if (trimmedPhone !== '' && typeof utils.validateIranianPhone === 'function') {
+                    var pCheck = utils.validateIranianPhone(trimmedPhone);
+                    if (pCheck.valid) {
+                        phoneInput.value = pCheck.normalized;
+                    }
+                    setFieldError('yktmvm_phone', pCheck.valid ? '' : pCheck.error);
+                    setFieldValid('yktmvm_phone', pCheck.valid);
+                } else {
+                    setFieldValid('yktmvm_phone', false);
+                }
             });
         }
 
         if (fullNameInput) {
             fullNameInput.addEventListener('input', function () {
                 setFieldError('yktmvm_full_name', '');
+                if (fullNameInput.value.trim().length < 2) {
+                    setFieldValid('yktmvm_full_name', false);
+                }
+            });
+
+            fullNameInput.addEventListener('blur', function () {
+                var trimmedName = fullNameInput.value.trim();
+                if (trimmedName.length >= 2) {
+                    setFieldError('yktmvm_full_name', '');
+                    setFieldValid('yktmvm_full_name', true);
+                } else if (trimmedName.length > 0) {
+                    setFieldError('yktmvm_full_name', i18n.fullNameRequired || 'لطفاً نام و نام خانوادگی خود را وارد کنید.');
+                    setFieldValid('yktmvm_full_name', false);
+                } else {
+                    setFieldValid('yktmvm_full_name', false);
+                }
             });
         }
+
+        var requestTypeInputs = form.querySelectorAll('input[name="yktmvm_request_type"]');
+        requestTypeInputs.forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                if (radio.checked) {
+                    setFieldError('yktmvm_request_type', '');
+                }
+            });
+        });
 
         /* ------------------------------------------------------------------
            Client Validation + Transactional AJAX Order Submission
@@ -274,6 +343,8 @@
             if (nameVal.length < 2) {
                 setFieldError('yktmvm_full_name', i18n.fullNameRequired || 'لطفاً نام و نام خانوادگی خود را وارد کنید.');
                 firstInvalid = firstInvalid || fullNameInput;
+            } else {
+                setFieldValid('yktmvm_full_name', true);
             }
 
             if (phoneInput && typeof utils.validateIranianPhone === 'function') {
@@ -283,6 +354,7 @@
                     firstInvalid = firstInvalid || phoneInput;
                 } else {
                     phoneInput.value = pCheck.normalized;
+                    setFieldValid('yktmvm_phone', true);
                 }
             }
 
@@ -299,6 +371,7 @@
                     firstInvalid = firstInvalid || nidInput;
                 } else {
                     nidInput.value = nCheck.normalized;
+                    setFieldValid('yktmvm_national_id', true);
                 }
             }
 
@@ -328,7 +401,7 @@
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.setAttribute('aria-busy', 'true');
-                submitBtn.textContent = i18n.submitting || 'در حال ثبت نهایی درخواست…';
+                (submitLabelEl || submitBtn).textContent = i18n.submitting || 'در حال ثبت نهایی درخواست…';
             }
 
             var formData = new FormData(form);
@@ -383,7 +456,7 @@
                     if (submitBtn) {
                         submitBtn.disabled = false;
                         submitBtn.removeAttribute('aria-busy');
-                        submitBtn.textContent = i18n.submitDefault || 'ثبت نهایی درخواست';
+                        (submitLabelEl || submitBtn).textContent = i18n.submitDefault || 'ثبت نهایی درخواست';
                     }
                 });
         });

@@ -129,9 +129,10 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                 <section class="yktmvm-request-card" aria-labelledby="yktmvm-cart-heading">
                     <div class="yktmvm-request-card__head">
                         <h2 id="yktmvm-cart-heading" class="yktmvm-request-card__title">
-                            <?php esc_html_e('۱. خودروها و خدمات انتخاب‌شده', 'yktmvm'); ?>
+                            <span class="yktmvm-step-badge" aria-hidden="true">۱</span>
+                            <span><?php esc_html_e('خودروها و خدمات انتخاب‌شده', 'yktmvm'); ?></span>
                         </h2>
-                        <span class="yktmvm-meta-muted">
+                        <span class="yktmvm-request-card__count">
                             <span data-yktmvm-summary-count><?php echo esc_html((string) ($cart['item_count'] ?? 0)); ?></span>
                             <?php esc_html_e('مورد', 'yktmvm'); ?>
                         </span>
@@ -236,11 +237,40 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                 </section>
 
                 <!-- STEP 2 OF SINGLE COLUMN: Customer Details + Exact 2 Custom Fields -->
+                <?php
+                $requestTypeMeta = [
+                    'registration' => [
+                        'icon' => 'file-check',
+                        'sub'  => __('فروش و بخشنامه‌های رسمی', 'yktmvm'),
+                    ],
+                    'service'      => [
+                        'icon' => 'wrench',
+                        'sub'  => __('سرویس دوره‌ای و گارانتی', 'yktmvm'),
+                    ],
+                    'buy_sell'     => [
+                        'icon' => 'car',
+                        'sub'  => __('مشاوره خرید و فروش خودرو', 'yktmvm'),
+                    ],
+                    'trade_in'     => [
+                        'icon' => 'swap',
+                        'sub'  => __('ارزیابی و تعویض خودرو', 'yktmvm'),
+                    ],
+                ];
+                $errFullName   = (string) ($fieldErrors['yktmvm_full_name'] ?? '');
+                $errPhone      = (string) ($fieldErrors['yktmvm_phone'] ?? '');
+                $errReqType    = (string) ($fieldErrors['yktmvm_request_type'] ?? '');
+                $errNationalId = (string) ($fieldErrors['yktmvm_national_id'] ?? '');
+                ?>
                 <section class="yktmvm-request-card" aria-labelledby="yktmvm-form-heading">
                     <div class="yktmvm-request-card__head">
                         <h2 id="yktmvm-form-heading" class="yktmvm-request-card__title">
-                            <?php esc_html_e('۲. اطلاعات متقاضی و نوع درخواست', 'yktmvm'); ?>
+                            <span class="yktmvm-step-badge" aria-hidden="true">۲</span>
+                            <span><?php esc_html_e('اطلاعات متقاضی و نوع درخواست', 'yktmvm'); ?></span>
                         </h2>
+                        <span class="yktmvm-request-card__required-note">
+                            <span class="yktmvm-field__req" aria-hidden="true">*</span>
+                            <?php esc_html_e('تکمیل همه موارد الزامی است', 'yktmvm'); ?>
+                        </span>
                     </div>
 
                     <form
@@ -277,22 +307,32 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                                 <?php esc_html_e('نام و نام خانوادگی', 'yktmvm'); ?>
                                 <span class="yktmvm-field__req" aria-hidden="true">*</span>
                             </label>
-                            <input
-                                id="yktmvm-full-name"
-                                name="yktmvm_full_name"
-                                type="text"
-                                class="yktmvm-input"
-                                required
-                                minlength="2"
-                                maxlength="120"
-                                autocomplete="name"
-                                value="<?php echo esc_attr((string) ($form['full_name'] ?? '')); ?>"
-                                placeholder="<?php esc_attr_e('مثال: محمد رضایی', 'yktmvm'); ?>"
-                                aria-describedby="yktmvm-err-full-name"
-                                data-yktmvm-field="yktmvm_full_name"
-                            />
-                            <?php $errFullName = (string) ($fieldErrors['yktmvm_full_name'] ?? ''); ?>
-                            <span id="yktmvm-err-full-name" class="yktmvm-field__error" role="alert"<?php echo $errFullName === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_full_name"><?php echo esc_html($errFullName); ?></span>
+                            <div class="yktmvm-input-wrap">
+                                <input
+                                    id="yktmvm-full-name"
+                                    name="yktmvm_full_name"
+                                    type="text"
+                                    class="yktmvm-input<?php echo $errFullName !== '' ? ' is-invalid' : ''; ?>"
+                                    required
+                                    minlength="2"
+                                    maxlength="120"
+                                    autocomplete="name"
+                                    value="<?php echo esc_attr((string) ($form['full_name'] ?? '')); ?>"
+                                    placeholder="<?php esc_attr_e('مثال: محمد رضایی', 'yktmvm'); ?>"
+                                    <?php echo $errFullName !== '' ? 'aria-invalid="true" ' : ''; ?>aria-describedby="yktmvm-err-full-name"
+                                    data-yktmvm-field="yktmvm_full_name"
+                                />
+                                <span class="yktmvm-input-wrap__icon" aria-hidden="true">
+                                    <?php echo ComponentRenderer::icon('user', 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                </span>
+                                <span class="yktmvm-input-wrap__valid" aria-hidden="true">
+                                    <?php echo ComponentRenderer::icon('check', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                </span>
+                            </div>
+                            <span id="yktmvm-err-full-name" class="yktmvm-field__error" role="alert"<?php echo $errFullName === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_full_name">
+                                <span class="yktmvm-field__error-icon" aria-hidden="true"><?php echo ComponentRenderer::icon('alert-circle', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                                <span class="yktmvm-field__error-text" data-yktmvm-error-text><?php echo esc_html($errFullName); ?></span>
+                            </span>
                         </div>
 
                         <!-- Essential WooCommerce Customer Field 2: Mobile Phone -->
@@ -301,27 +341,37 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                                 <?php esc_html_e('شماره تلفن همراه', 'yktmvm'); ?>
                                 <span class="yktmvm-field__req" aria-hidden="true">*</span>
                             </label>
-                            <input
-                                id="yktmvm-phone"
-                                name="yktmvm_phone"
-                                type="tel"
-                                dir="ltr"
-                                inputmode="numeric"
-                                class="yktmvm-input yktmvm-input--ltr-left"
-                                required
-                                maxlength="11"
-                                autocomplete="tel"
-                                value="<?php echo esc_attr((string) ($form['phone'] ?? '')); ?>"
-                                placeholder="09123456789"
-                                aria-describedby="yktmvm-err-phone"
-                                data-yktmvm-field="yktmvm_phone"
-                            />
-                            <?php $errPhone = (string) ($fieldErrors['yktmvm_phone'] ?? ''); ?>
-                            <span id="yktmvm-err-phone" class="yktmvm-field__error" role="alert"<?php echo $errPhone === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_phone"><?php echo esc_html($errPhone); ?></span>
+                            <div class="yktmvm-input-wrap yktmvm-input-wrap--ltr">
+                                <input
+                                    id="yktmvm-phone"
+                                    name="yktmvm_phone"
+                                    type="tel"
+                                    dir="ltr"
+                                    inputmode="numeric"
+                                    class="yktmvm-input yktmvm-input--ltr-left<?php echo $errPhone !== '' ? ' is-invalid' : ''; ?>"
+                                    required
+                                    maxlength="11"
+                                    autocomplete="tel"
+                                    value="<?php echo esc_attr((string) ($form['phone'] ?? '')); ?>"
+                                    placeholder="09123456789"
+                                    <?php echo $errPhone !== '' ? 'aria-invalid="true" ' : ''; ?>aria-describedby="yktmvm-err-phone"
+                                    data-yktmvm-field="yktmvm_phone"
+                                />
+                                <span class="yktmvm-input-wrap__icon" aria-hidden="true">
+                                    <?php echo ComponentRenderer::icon('phone', 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                </span>
+                                <span class="yktmvm-input-wrap__valid" aria-hidden="true">
+                                    <?php echo ComponentRenderer::icon('check', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                </span>
+                            </div>
+                            <span id="yktmvm-err-phone" class="yktmvm-field__error" role="alert"<?php echo $errPhone === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_phone">
+                                <span class="yktmvm-field__error-icon" aria-hidden="true"><?php echo ComponentRenderer::icon('alert-circle', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                                <span class="yktmvm-field__error-text" data-yktmvm-error-text><?php echo esc_html($errPhone); ?></span>
+                            </span>
                         </div>
 
                         <!-- CUSTOM FIELD A: Request Type (نوع درخواست — Exact 4 options, default ثبت نام) -->
-                        <fieldset class="yktmvm-field yktmvm-fieldset">
+                        <fieldset class="yktmvm-field yktmvm-fieldset yktmvm-request-type-group">
                             <legend class="yktmvm-field__label">
                                 <?php esc_html_e('نوع درخواست', 'yktmvm'); ?>
                                 <span class="yktmvm-field__req" aria-hidden="true">*</span>
@@ -330,6 +380,7 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                                 <?php foreach ($requestOptions as $optKey => $optLabel) :
                                     $isChecked = ($optKey === $defaultType);
                                     $optId     = 'yktmvm-req-type-' . $optKey;
+                                    $meta      = $requestTypeMeta[$optKey] ?? ['icon' => 'request', 'sub' => ''];
                                     ?>
                                     <label class="yktmvm-radio-tile" for="<?php echo esc_attr($optId); ?>">
                                         <input
@@ -338,18 +389,30 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                                             name="yktmvm_request_type"
                                             value="<?php echo esc_attr($optKey); ?>"
                                             <?php checked($isChecked, true); ?>
-                                            required
+                                            <?php echo $errReqType !== '' ? 'class="is-invalid" aria-invalid="true" ' : ''; ?>required
                                             data-yktmvm-field="yktmvm_request_type"
                                         />
                                         <span class="yktmvm-radio-tile__box">
-                                            <span class="yktmvm-radio-tile__dot" aria-hidden="true"></span>
-                                            <span class="yktmvm-radio-tile__text"><?php echo esc_html($optLabel); ?></span>
+                                            <span class="yktmvm-radio-tile__icon" aria-hidden="true">
+                                                <?php echo ComponentRenderer::icon((string) $meta['icon'], 20); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                            </span>
+                                            <span class="yktmvm-radio-tile__content">
+                                                <span class="yktmvm-radio-tile__text"><?php echo esc_html($optLabel); ?></span>
+                                                <?php if ($meta['sub'] !== '') : ?>
+                                                    <span class="yktmvm-radio-tile__sub"><?php echo esc_html((string) $meta['sub']); ?></span>
+                                                <?php endif; ?>
+                                            </span>
+                                            <span class="yktmvm-radio-tile__check" aria-hidden="true">
+                                                <?php echo ComponentRenderer::icon('check', 14); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                            </span>
                                         </span>
                                     </label>
                                 <?php endforeach; ?>
                             </div>
-                            <?php $errReqType = (string) ($fieldErrors['yktmvm_request_type'] ?? ''); ?>
-                            <span id="yktmvm-err-request-type" class="yktmvm-field__error" role="alert"<?php echo $errReqType === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_request_type"><?php echo esc_html($errReqType); ?></span>
+                            <span id="yktmvm-err-request-type" class="yktmvm-field__error" role="alert"<?php echo $errReqType === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_request_type">
+                                <span class="yktmvm-field__error-icon" aria-hidden="true"><?php echo ComponentRenderer::icon('alert-circle', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                                <span class="yktmvm-field__error-text" data-yktmvm-error-text><?php echo esc_html($errReqType); ?></span>
+                            </span>
                         </fieldset>
 
                         <!-- CUSTOM FIELD B: National ID (کد ملی — Required, 10 digits, ALWAYS dir="ltr" & left-aligned) -->
@@ -358,47 +421,66 @@ $privacyUrl = function_exists('get_privacy_policy_url') ? (string) get_privacy_p
                                 <?php esc_html_e('کد ملی', 'yktmvm'); ?>
                                 <span class="yktmvm-field__req" aria-hidden="true">*</span>
                             </label>
-                            <input
-                                id="yktmvm-national-id"
-                                name="yktmvm_national_id"
-                                type="text"
-                                dir="ltr"
-                                inputmode="numeric"
-                                class="yktmvm-input yktmvm-input--ltr-left yktmvm-input--national-id"
-                                required
-                                minlength="10"
-                                maxlength="10"
-                                autocomplete="off"
-                                spellcheck="false"
-                                placeholder="1270000000"
-                                aria-required="true"
-                                aria-describedby="yktmvm-nid-hint yktmvm-err-national-id"
-                                data-yktmvm-field="yktmvm_national_id"
-                                data-yktmvm-national-id
-                            />
+                            <div class="yktmvm-input-wrap yktmvm-input-wrap--ltr">
+                                <input
+                                    id="yktmvm-national-id"
+                                    name="yktmvm_national_id"
+                                    type="text"
+                                    dir="ltr"
+                                    inputmode="numeric"
+                                    class="yktmvm-input yktmvm-input--ltr-left yktmvm-input--national-id<?php echo $errNationalId !== '' ? ' is-invalid' : ''; ?>"
+                                    required
+                                    minlength="10"
+                                    maxlength="10"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    placeholder="1270000000"
+                                    aria-required="true"
+                                    <?php echo $errNationalId !== '' ? 'aria-invalid="true" ' : ''; ?>aria-describedby="yktmvm-nid-hint yktmvm-err-national-id"
+                                    data-yktmvm-field="yktmvm_national_id"
+                                    data-yktmvm-national-id
+                                />
+                                <span class="yktmvm-input-wrap__icon" aria-hidden="true">
+                                    <?php echo ComponentRenderer::icon('id-card', 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                </span>
+                                <span class="yktmvm-input-wrap__valid" aria-hidden="true">
+                                    <?php echo ComponentRenderer::icon('check', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                </span>
+                            </div>
                             <span id="yktmvm-nid-hint" class="yktmvm-field__hint">
                                 <?php esc_html_e('کد ملی ۱۰ رقمی را بدون خط تیره وارد کنید (اعداد فارسی و انگلیسی هر دو پشتیبانی می‌شوند).', 'yktmvm'); ?>
                             </span>
-                            <?php $errNationalId = (string) ($fieldErrors['yktmvm_national_id'] ?? ''); ?>
-                            <span id="yktmvm-err-national-id" class="yktmvm-field__error" role="alert"<?php echo $errNationalId === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_national_id"><?php echo esc_html($errNationalId); ?></span>
+                            <span id="yktmvm-err-national-id" class="yktmvm-field__error" role="alert"<?php echo $errNationalId === '' ? ' hidden' : ''; ?> data-yktmvm-error="yktmvm_national_id">
+                                <span class="yktmvm-field__error-icon" aria-hidden="true"><?php echo ComponentRenderer::icon('alert-circle', 15); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                                <span class="yktmvm-field__error-text" data-yktmvm-error-text><?php echo esc_html($errNationalId); ?></span>
+                            </span>
                         </div>
 
                         <div class="yktmvm-notice" role="status" aria-live="polite" hidden data-yktmvm-form-status></div>
 
-                        <p class="yktmvm-request-privacy">
+                        <div class="yktmvm-request-privacy">
                             <span class="yktmvm-request-privacy__icon" aria-hidden="true">
-                                <?php echo ComponentRenderer::icon('shield', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                <?php echo ComponentRenderer::icon('shield-check', 20); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                             </span>
-                            <span>
-                                <?php echo esc_html($privacyNotice); ?>
-                                <?php if ($privacyUrl !== '') : ?>
-                                    <a href="<?php echo esc_url($privacyUrl); ?>"><?php esc_html_e('سیاست حریم خصوصی', 'yktmvm'); ?></a>
-                                <?php endif; ?>
-                            </span>
-                        </p>
+                            <div class="yktmvm-request-privacy__body">
+                                <p class="yktmvm-request-privacy__title">
+                                    <?php esc_html_e('حفظ محرمانگی اطلاعات متقاضی', 'yktmvm'); ?>
+                                </p>
+                                <p class="yktmvm-request-privacy__text">
+                                    <?php echo esc_html($privacyNotice); ?>
+                                    <?php if ($privacyUrl !== '') : ?>
+                                        <a href="<?php echo esc_url($privacyUrl); ?>"><?php esc_html_e('سیاست حریم خصوصی', 'yktmvm'); ?></a>
+                                    <?php endif; ?>
+                                </p>
+                            </div>
+                        </div>
 
-                        <button type="submit" class="yktmvm-btn yktmvm-btn--primary yktmvm-btn--lg yktmvm-btn--full" data-yktmvm-submit-btn>
-                            <?php echo esc_html($submitLabel); ?>
+                        <button type="submit" class="yktmvm-btn yktmvm-btn--primary yktmvm-btn--lg yktmvm-btn--full yktmvm-request-submit" data-yktmvm-submit-btn>
+                            <span class="yktmvm-btn__spinner" aria-hidden="true"></span>
+                            <span class="yktmvm-btn__label" data-yktmvm-submit-label><?php echo esc_html($submitLabel); ?></span>
+                            <span class="yktmvm-btn__icon" aria-hidden="true">
+                                <?php echo ComponentRenderer::icon('arrow-left', 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                            </span>
                         </button>
                     </form>
                 </section>
