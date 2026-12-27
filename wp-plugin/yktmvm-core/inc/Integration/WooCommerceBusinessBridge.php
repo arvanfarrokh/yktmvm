@@ -6,7 +6,7 @@
  * - Replaces add-to-cart action text with «درخواست» globally.
  * - Auto-redirects after genuine add-to-cart to the configured Unified Request Page.
  * - Registers authorized Admin Order Meta Box (HPOS + Legacy) showing Request Type & confidential National ID.
- * - Adds «نوع درخواست» column to WooCommerce Orders table (HPOS + Legacy).
+ * - Adds «نوع درخواست» column and filter to WooCommerce Orders table (HPOS + Legacy).
  * - Appends Request Type (never National ID) to WooCommerce order emails.
  *
  * @package YktmvmCore\Integration
@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace YktmvmCore\Integration;
 
 use YktmvmCore\Domain\Request\RequestCheckoutEngine;
+use YktmvmCore\Domain\Validation\RequestTypeValidator;
 use YktmvmCore\Settings\CoreSettingsRepository;
 
 if (! defined('ABSPATH')) {
@@ -25,6 +26,8 @@ if (! defined('ABSPATH')) {
 
 final class WooCommerceBusinessBridge
 {
+    public const ADMIN_FILTER_QUERY_VAR = 'yktmvm_request_type';
+
     public function __construct(
         private readonly CoreSettingsRepository $settings,
         private readonly RequestCheckoutEngine $requestEngine
@@ -57,7 +60,13 @@ final class WooCommerceBusinessBridge
         add_filter('manage_woocommerce_page_wc-orders_columns', [$this, 'addRequestTypeColumn'], 20);
         add_action('manage_woocommerce_page_wc-orders_custom_column', [$this, 'renderHposOrderColumn'], 20, 2);
 
-        // 5. Append Request Type (never National ID) to WooCommerce order emails
+        // 5. HPOS + Legacy Admin Orders List Filter for «نوع درخواست»
+        add_action('woocommerce_order_list_table_restrict_manage_orders', [$this, 'renderHposRequestTypeFilter'], 20, 2);
+        add_filter('woocommerce_order_list_table_prepare_items_query_args', [$this, 'filterHposOrdersByRequestType'], 20);
+        add_action('restrict_manage_posts', [$this, 'renderLegacyRequestTypeFilter'], 20, 2);
+        add_action('pre_get_posts', [$this, 'filterLegacyOrdersByRequestType'], 20);
+
+        // 6. Append Request Type (never National ID) to WooCommerce order emails
         add_action('woocommerce_email_order_meta', [$this, 'renderEmailRequestMeta'], 20, 3);
     }
 
@@ -189,6 +198,173 @@ final class WooCommerceBusinessBridge
         }
         $type = (string) $order->get_meta(RequestCheckoutEngine::META_REQUEST_TYPE, true);
         echo esc_html($type !== '' ? $type : '—');
+    }
+
+    public function renderHposRequestTypeFilter(string $orderType = '', string $which = 'top'): void
+    {
+        if ($orderType !== 'shop_order' || $which !== 'top') {
+            return;
+        }
+
+        $this->renderRequestTypeFilterDropdown();
+    }
+
+    public function renderLegacyRequestTypeFilter(string $postType = '', string $which = 'top'): void
+    {
+        if ($postType !== 'shop_order' || $which !== 'top') {
+            return;
+        }
+
+        $this->renderRequestTypeFilterDropdown();
+    }
+
+    /**
+     * @param array<string, mixed> $queryArgs
+     * @return array<string, mixed>
+     */
+    public function filterHposOrdersByRequestType(array $queryArgs): array
+    {
+        if (! is_admin()) {
+            return $queryArgs;
+        }
+
+        if (! current_user_can('edit_shop_orders') && ! current_user_can('manage_woocommerce')) {
+            return $queryArgs;
+        }
+
+        if (isset($queryArgs['type']) && $queryArgs['type'] !== 'shop_order' && $queryArgs['type'] !== ['shop_order']) {
+            return $queryArgs;
+        }
+
+        $selectedKey = $this->getSelectedAdminRequestType();
+        if ($selectedKey === '') {
+            return $queryArgs;
+        }
+
+        $options       = RequestTypeValidator::options();
+        $selectedLabel = $options[$selectedKey] ?? '';
+        if ($selectedLabel === '') {
+            return $queryArgs;
+        }
+
+        $queryArgs['meta_query'] = $this->appendRequestTypeMetaQuery(
+            $queryArgs['meta_query'] ?? [],
+            $selectedKey,
+            $selectedLabel
+        );
+
+        return $queryArgs;
+    }
+
+    public function filterLegacyOrdersByRequestType(mixed $query): void
+    {
+        if (! ($query instanceof \WP_Query) || ! is_admin() || ! $query->is_main_query()) {
+            return;
+        }
+
+        global $pagenow;
+        if ($pagenow !== 'edit.php') {
+            return;
+        }
+
+        if ($query->get('post_type') !== 'shop_order') {
+            return;
+        }
+
+        if (! current_user_can('edit_shop_orders') && ! current_user_can('manage_woocommerce')) {
+            return;
+        }
+
+        $selectedKey = $this->getSelectedAdminRequestType();
+        if ($selectedKey === '') {
+            return;
+        }
+
+        $options       = RequestTypeValidator::options();
+        $selectedLabel = $options[$selectedKey] ?? '';
+        if ($selectedLabel === '') {
+            return;
+        }
+
+        $query->set(
+            'meta_query',
+            $this->appendRequestTypeMetaQuery($query->get('meta_query'), $selectedKey, $selectedLabel)
+        );
+    }
+
+    private function renderRequestTypeFilterDropdown(): void
+    {
+        if (! current_user_can('edit_shop_orders') && ! current_user_can('manage_woocommerce')) {
+            return;
+        }
+
+        $options  = RequestTypeValidator::options();
+        $selected = $this->getSelectedAdminRequestType();
+
+        echo '<label for="filter-by-yktmvm-request-type" class="screen-reader-text">' . esc_html__('فیلتر بر اساس نوع درخواست', 'yktmvm-core') . '</label>';
+        echo '<select name="' . esc_attr(self::ADMIN_FILTER_QUERY_VAR) . '" id="filter-by-yktmvm-request-type" aria-label="' . esc_attr__('نوع درخواست', 'yktmvm-core') . '">';
+        echo '<option value="">' . esc_html__('نوع درخواست', 'yktmvm-core') . '</option>';
+        foreach ($options as $key => $label) {
+            echo '<option value="' . esc_attr($key) . '"' . selected($selected, $key, false) . '>' . esc_html($label) . '</option>';
+        }
+        echo '</select>';
+    }
+
+    private function getSelectedAdminRequestType(): string
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin list table GET filter validated against strict allowlist.
+        if (! isset($_GET[self::ADMIN_FILTER_QUERY_VAR]) || ! is_string($_GET[self::ADMIN_FILTER_QUERY_VAR])) {
+            return '';
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $raw = sanitize_text_field(wp_unslash($_GET[self::ADMIN_FILTER_QUERY_VAR]));
+        if ($raw === '') {
+            return '';
+        }
+
+        $options = RequestTypeValidator::options();
+        return array_key_exists($raw, $options) ? $raw : '';
+    }
+
+    /**
+     * Appends the canonical request-type meta query clause without overwriting
+     * existing meta_query filters (such as WooCommerce sales channel or customer filters).
+     *
+     * Matches either `_yktmvm_request_type_key` (canonical key) or `_yktmvm_request_type`
+     * (stored Persian label) so both standard and legacy/label-only orders match reliably.
+     *
+     * @param mixed $existingMetaQuery
+     * @return array<int|string, mixed>
+     */
+    private function appendRequestTypeMetaQuery(mixed $existingMetaQuery, string $selectedKey, string $selectedLabel): array
+    {
+        $requestTypeClause = [
+            'relation' => 'OR',
+            [
+                'key'     => RequestCheckoutEngine::META_REQUEST_KEY,
+                'value'   => $selectedKey,
+                'compare' => '=',
+            ],
+            [
+                'key'     => RequestCheckoutEngine::META_REQUEST_TYPE,
+                'value'   => $selectedLabel,
+                'compare' => '=',
+            ],
+        ];
+
+        if (! is_array($existingMetaQuery) || $existingMetaQuery === []) {
+            return [
+                'relation' => 'AND',
+                $requestTypeClause,
+            ];
+        }
+
+        return [
+            'relation' => 'AND',
+            $existingMetaQuery,
+            $requestTypeClause,
+        ];
     }
 
     public function renderEmailRequestMeta(mixed $order, bool $sentToAdmin, bool $plainText): void
