@@ -1,0 +1,70 @@
+﻿yktmvm\references:  
+\---Skills
+    |   CURRENT-VISUAL-DESIGN-REPORT (2).md
+    |   SEO-ENGINEERING-KNOWLEDGE-BASE.md
+    |   WORDPRESS-THEME-SECURITY-ENGINEERING-KNOWLEDGE-BASE.md
+    |   WORDPRESS_THEME_DESIGN_ENGINEERING_PLAYBOOK (2).md
+    |   
+    \---ui-ux-skill
+        |   SKILL.md
+        |   
+        +---data
+        |   |   app-interface.csv
+        |   |   catalog-summary.json
+        |   |   charts.csv
+        |   |   colors.csv
+        |   |   data-provenance.json
+        |   |   google-font-licenses.json
+        |   |   google-fonts.csv
+        |   |   icons.csv
+        |   |   landing.csv
+        |   |   motion.csv
+        |   |   phosphor-icons-upstream.json
+        |   |   products.csv
+        |   |   react-performance.csv
+        |   |   styles.csv
+        |   |   typography.csv
+        |   |   ui-reasoning.csv
+        |   |   ux-guidelines.csv
+        |   |   
+        |   \---stacks
+        |           angular.csv
+        |           astro.csv
+        |           avalonia.csv
+        |           flutter.csv
+        |           html-tailwind.csv
+        |           javafx.csv
+        |           jetpack-compose.csv
+        |           laravel.csv
+        |           nextjs.csv
+        |           nuxt-ui.csv
+        |           nuxtjs.csv
+        |           pyside6-qss.csv
+        |           react-native.csv
+        |           react.csv
+        |           shadcn.csv
+        |           svelte.csv
+        |           swiftui.csv
+        |           threejs.csv
+        |           uno.csv
+        |           uwp.csv
+        |           vue.csv
+        |           winui.csv
+        |           wpf.csv
+        |           
+        \---scripts
+            |   evaluate-relevance.py
+            |   generate-catalog-summary.py
+            |   refresh-google-fonts.py
+            |   refresh-icon-catalog.py
+            |   relevance_metrics.py
+            |   smoke-domains.sh
+            |   smoke-stacks.sh
+            |   sync-release-version.mjs
+            |   validate-agent-guide.py
+            |   validate-csv.py
+            |   
+            \---tests
+                    test_community_docs.py
+                    test_manifest_claims.py
+                    
