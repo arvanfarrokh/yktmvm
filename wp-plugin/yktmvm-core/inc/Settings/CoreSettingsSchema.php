@@ -63,6 +63,12 @@ final class CoreSettingsSchema
                 'telegram_url'     => '',
                 'whatsapp_url'     => '',
             ],
+            'calculator'      => [
+                'min_down_payment'     => 50,
+                'max_down_payment'     => 80,
+                'down_payment_step'    => 5,
+                'annual_interest_rate' => 23,
+            ],
         ];
     }
 
@@ -116,6 +122,18 @@ final class CoreSettingsSchema
         $out['contact']['telegram_url']  = SecurityGuard::sanitizeSafeUrl((string) ($ct['telegram_url'] ?? ''));
         $out['contact']['whatsapp_url']  = SecurityGuard::sanitizeSafeUrl((string) ($ct['whatsapp_url'] ?? ''));
 
+        // Vehicle Installment Calculator
+        $calc = is_array($raw['calculator'] ?? null) ? $raw['calculator'] : [];
+        $minDown = self::clampInt($calc['min_down_payment'] ?? 50, 5, 95, 50);
+        $maxDown = self::clampInt($calc['max_down_payment'] ?? 80, 5, 95, 80);
+        if ($maxDown < $minDown) {
+            $maxDown = $minDown;
+        }
+        $out['calculator']['min_down_payment']     = $minDown;
+        $out['calculator']['max_down_payment']     = $maxDown;
+        $out['calculator']['down_payment_step']    = self::clampInt($calc['down_payment_step'] ?? 5, 1, 25, 5);
+        $out['calculator']['annual_interest_rate'] = self::clampFloat($calc['annual_interest_rate'] ?? 23, 0.0, 100.0, 23.0);
+
         return $out;
     }
 
@@ -125,5 +143,13 @@ final class CoreSettingsSchema
             return $fallback;
         }
         return max($min, min($max, (int) $val));
+    }
+
+    private static function clampFloat(mixed $val, float $min, float $max, float $fallback): float
+    {
+        if (! is_numeric($val)) {
+            return $fallback;
+        }
+        return round(max($min, min($max, (float) $val)), 2);
     }
 }

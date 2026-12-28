@@ -118,10 +118,11 @@ final class CoreAdminPage
         }
 
         $tabs = [
-            'request' => __('موتور درخواست و سفارش', 'yktmvm-core'),
-            'search'  => __('موتور جستجوی فارسی', 'yktmvm-core'),
-            'account' => __('حساب کاربری مشتریان', 'yktmvm-core'),
-            'contact' => __('اطلاعات رسمی نمایندگی', 'yktmvm-core'),
+            'request'    => __('موتور درخواست و سفارش', 'yktmvm-core'),
+            'calculator' => __('ماشین‌حساب اقساط', 'yktmvm-core'),
+            'search'     => __('موتور جستجوی فارسی', 'yktmvm-core'),
+            'account'    => __('حساب کاربری مشتریان', 'yktmvm-core'),
+            'contact'    => __('اطلاعات رسمی نمایندگی', 'yktmvm-core'),
         ];
 
         $activeTab = isset($_GET['tab']) ? sanitize_key(wp_unslash((string) $_GET['tab'])) : 'request';
@@ -202,6 +203,12 @@ final class CoreAdminPage
             $this->textRow('request', 'submit_label', __('متن دکمه ثبت نهایی درخواست', 'yktmvm-core'), (string) $r['submit_label']);
             $this->textareaRow('request', 'privacy_notice', __('متن حریم خصوصی و محرمانگی کد ملی', 'yktmvm-core'), (string) $r['privacy_notice']);
             $this->textareaRow('request', 'success_message', __('پیام موفقیت پس از ثبت سفارش', 'yktmvm-core'), (string) $r['success_message']);
+        } elseif ($tab === 'calculator') {
+            $calc = $opts['calculator'];
+            $this->numberRow('calculator', 'min_down_payment', __('حداقل درصد پیش‌پرداخت (%)', 'yktmvm-core'), (int) $calc['min_down_payment'], 5, 95);
+            $this->numberRow('calculator', 'max_down_payment', __('حداکثر درصد پیش‌پرداخت (%)', 'yktmvm-core'), (int) $calc['max_down_payment'], 5, 95);
+            $this->numberRow('calculator', 'down_payment_step', __('گام افزایش درصد پیش‌پرداخت (%)', 'yktmvm-core'), (int) $calc['down_payment_step'], 1, 25);
+            $this->floatRow('calculator', 'annual_interest_rate', __('نرخ سود سالانه اقساط (%)', 'yktmvm-core'), (float) $calc['annual_interest_rate'], 0, 100);
         } elseif ($tab === 'search') {
             $s = $opts['search'];
             $this->numberRow('search', 'min_chars', __('حداقل تعداد کاراکتر برای جستجوی زنده', 'yktmvm-core'), (int) $s['min_chars'], 1, 5);
@@ -255,6 +262,14 @@ final class CoreAdminPage
         $id = 'yktmvm_core_' . $group . '_' . $key;
         echo '<tr><th><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label></th><td>';
         echo '<input type="number" id="' . esc_attr($id) . '" name="yktmvm_core_settings[' . esc_attr($group) . '][' . esc_attr($key) . ']" value="' . esc_attr((string) $value) . '" min="' . esc_attr((string) $min) . '" max="' . esc_attr((string) $max) . '" class="small-text" />';
+        echo '</td></tr>';
+    }
+
+    private function floatRow(string $group, string $key, string $label, float $value, float $min, float $max): void
+    {
+        $id = 'yktmvm_core_' . $group . '_' . $key;
+        echo '<tr><th><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label></th><td>';
+        echo '<input type="number" step="0.1" id="' . esc_attr($id) . '" name="yktmvm_core_settings[' . esc_attr($group) . '][' . esc_attr($key) . ']" value="' . esc_attr((string) $value) . '" min="' . esc_attr((string) $min) . '" max="' . esc_attr((string) $max) . '" class="small-text" />';
         echo '</td></tr>';
     }
 

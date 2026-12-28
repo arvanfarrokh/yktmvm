@@ -14,14 +14,19 @@ declare(strict_types=1);
 
 namespace YktmvmCore\Core;
 
+use YktmvmCore\Admin\CarProductMetaBox;
 use YktmvmCore\Admin\CoreAdminPage;
 use YktmvmCore\Domain\Account\AccountEngine;
+use YktmvmCore\Domain\Car\CarProductMeta;
+use YktmvmCore\Domain\Car\InstallmentCalculatorEngine;
 use YktmvmCore\Domain\Cart\CartEngine;
 use YktmvmCore\Domain\Request\RequestCheckoutEngine;
 use YktmvmCore\Domain\Search\SearchEngine;
 use YktmvmCore\Integration\AjaxController;
 use YktmvmCore\Integration\WooCommerceBusinessBridge;
 use YktmvmCore\Settings\CoreSettingsRepository;
+use YktmvmCore\Shortcodes\CarCalculatorShortcodes;
+use YktmvmCore\Shortcodes\CarProductShortcodes;
 use YktmvmCore\Shortcodes\RequestCheckoutShortcode;
 
 if (! defined('ABSPATH')) {
@@ -39,15 +44,19 @@ final class Plugin
     private SearchEngine $searchEngine;
     private AccountEngine $accountEngine;
     private WooCommerceBusinessBridge $wcBridge;
+    private CarProductMeta $carMeta;
+    private InstallmentCalculatorEngine $calculatorEngine;
 
     private function __construct()
     {
-        $this->settings      = new CoreSettingsRepository();
-        $this->cartEngine    = new CartEngine();
-        $this->requestEngine = new RequestCheckoutEngine($this->cartEngine, $this->settings);
-        $this->searchEngine  = new SearchEngine($this->settings);
-        $this->accountEngine = new AccountEngine($this->settings);
-        $this->wcBridge      = new WooCommerceBusinessBridge($this->settings, $this->requestEngine);
+        $this->settings         = new CoreSettingsRepository();
+        $this->cartEngine       = new CartEngine();
+        $this->requestEngine    = new RequestCheckoutEngine($this->cartEngine, $this->settings);
+        $this->searchEngine     = new SearchEngine($this->settings);
+        $this->accountEngine    = new AccountEngine($this->settings);
+        $this->wcBridge         = new WooCommerceBusinessBridge($this->settings, $this->requestEngine);
+        $this->carMeta          = new CarProductMeta();
+        $this->calculatorEngine = new InstallmentCalculatorEngine($this->settings, $this->carMeta);
     }
 
     public static function instance(): self
@@ -88,6 +97,11 @@ final class Plugin
             $this->requestEngine,
             $this->settings
         ))->register();
+
+        // Register integrated Vehicle Metadata & Installment Calculator module
+        (new CarProductMetaBox($this->carMeta))->register();
+        (new CarProductShortcodes($this->carMeta))->register();
+        (new CarCalculatorShortcodes($this->calculatorEngine))->register();
 
         add_action('admin_notices', [$this, 'maybeShowWooCommerceNotice']);
 
@@ -146,5 +160,15 @@ final class Plugin
     public function wooCommerce(): WooCommerceBusinessBridge
     {
         return $this->wcBridge;
+    }
+
+    public function carMeta(): CarProductMeta
+    {
+        return $this->carMeta;
+    }
+
+    public function calculator(): InstallmentCalculatorEngine
+    {
+        return $this->calculatorEngine;
     }
 }
