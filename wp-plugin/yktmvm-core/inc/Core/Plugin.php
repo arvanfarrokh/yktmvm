@@ -20,9 +20,11 @@ use YktmvmCore\Domain\Account\AccountEngine;
 use YktmvmCore\Domain\Car\CarProductMeta;
 use YktmvmCore\Domain\Car\InstallmentCalculatorEngine;
 use YktmvmCore\Domain\Cart\CartEngine;
+use YktmvmCore\Domain\Catalog\CatalogService;
 use YktmvmCore\Domain\Request\RequestCheckoutEngine;
 use YktmvmCore\Domain\Search\SearchEngine;
 use YktmvmCore\Integration\AjaxController;
+use YktmvmCore\Integration\CatalogQueryController;
 use YktmvmCore\Integration\WooCommerceBusinessBridge;
 use YktmvmCore\Settings\CoreSettingsRepository;
 use YktmvmCore\Shortcodes\CarCalculatorShortcodes;
@@ -46,6 +48,7 @@ final class Plugin
     private WooCommerceBusinessBridge $wcBridge;
     private CarProductMeta $carMeta;
     private InstallmentCalculatorEngine $calculatorEngine;
+    private CatalogService $catalogService;
 
     private function __construct()
     {
@@ -57,6 +60,7 @@ final class Plugin
         $this->wcBridge         = new WooCommerceBusinessBridge($this->settings, $this->requestEngine);
         $this->carMeta          = new CarProductMeta();
         $this->calculatorEngine = new InstallmentCalculatorEngine($this->settings, $this->carMeta);
+        $this->catalogService   = new CatalogService($this->carMeta);
     }
 
     public static function instance(): self
@@ -84,6 +88,7 @@ final class Plugin
 
         // Register theme-independent WooCommerce business bridge & AJAX endpoints
         $this->wcBridge->register();
+        (new CatalogQueryController($this->catalogService))->register();
         (new AjaxController(
             $this->searchEngine,
             $this->cartEngine,
@@ -170,5 +175,10 @@ final class Plugin
     public function calculator(): InstallmentCalculatorEngine
     {
         return $this->calculatorEngine;
+    }
+
+    public function catalog(): CatalogService
+    {
+        return $this->catalogService;
     }
 }

@@ -58,8 +58,9 @@ final class CarProductMetaBox
 
         wp_nonce_field(self::NONCE_ACTION, self::NONCE_FIELD);
 
-        $data       = $this->carMeta->getAll($post->ID);
-        $plansLines = implode("\n", $data['purchase_plans']);
+        $data         = $this->carMeta->getAll($post->ID);
+        $plansLines   = implode("\n", $data['purchase_plans']);
+        $salesOptions = CarProductMeta::getAllowedSalesTypes();
         ?>
         <div class="yktmvm-car-meta-box">
             <p>
@@ -74,6 +75,54 @@ final class CarProductMetaBox
                 class="widefat"
                 value="<?php echo esc_attr($data['other_name']); ?>"
             />
+
+            <hr />
+
+            <p>
+                <label for="yktmvm_car_registration_open">
+                    <input
+                        type="checkbox"
+                        id="yktmvm_car_registration_open"
+                        name="yktmvm_car_registration_open"
+                        value="1"
+                        <?php checked($data['registration_open'], true); ?>
+                    />
+                    <strong><?php esc_html_e('ثبت‌نام فعال (نمایش در بخش ویژه خودروهای قابل ثبت‌نام)', 'yktmvm-core'); ?></strong>
+                </label>
+            </p>
+            <p class="description">
+                <?php esc_html_e('به‌صورت پیش‌فرض غیرفعال است. تنها خودروهایی که این گزینه برای آن‌ها فعال شود در بخش ویژه خودروهای قابل ثبت‌نام نمایش داده می‌شوند.', 'yktmvm-core'); ?>
+            </p>
+
+            <hr />
+
+            <fieldset>
+                <legend>
+                    <strong><?php esc_html_e('انواع شرایط فروش', 'yktmvm-core'); ?></strong>
+                </legend>
+                <ul class="yktmvm-car-sales-types">
+                    <?php foreach ($salesOptions as $slug => $option) :
+                        $fieldId   = 'yktmvm_car_sales_type_' . $slug;
+                        $isChecked = in_array($slug, $data['sales_types'], true);
+                        ?>
+                        <li>
+                            <label for="<?php echo esc_attr($fieldId); ?>">
+                                <input
+                                    type="checkbox"
+                                    id="<?php echo esc_attr($fieldId); ?>"
+                                    name="yktmvm_car_sales_type[]"
+                                    value="<?php echo esc_attr($slug); ?>"
+                                    <?php checked($isChecked, true); ?>
+                                />
+                                <span><?php echo esc_html($option['label']); ?></span>
+                            </label>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+                <p class="description">
+                    <?php esc_html_e('می‌توانید یک یا چند نوع فروش را هم‌زمان انتخاب کنید. اگر موردی انتخاب نشود، هیچ نشان شرایط فروشی برای این خودرو نمایش داده نمی‌شود. این فیلد مستقل از تنظیمات ماشین‌حساب اقساط است.', 'yktmvm-core'); ?>
+                </p>
+            </fieldset>
 
             <hr />
 
@@ -173,8 +222,15 @@ final class CarProductMetaBox
             return;
         }
 
+        $rawSalesTypes = [];
+        if (isset($_POST['yktmvm_car_sales_type']) && is_array($_POST['yktmvm_car_sales_type'])) {
+            $rawSalesTypes = wp_unslash($_POST['yktmvm_car_sales_type']);
+        }
+
         $payload = [
-            'installment' => isset($_POST['yktmvm_car_installment']),
+            'installment'       => isset($_POST['yktmvm_car_installment']),
+            'registration_open' => isset($_POST['yktmvm_car_registration_open']),
+            'sales_types'       => $rawSalesTypes,
         ];
 
         if (isset($_POST['yktmvm_car_other_name']) && is_string($_POST['yktmvm_car_other_name'])) {

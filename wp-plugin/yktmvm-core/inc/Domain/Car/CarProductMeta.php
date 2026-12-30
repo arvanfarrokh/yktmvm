@@ -23,11 +23,99 @@ if (! defined('ABSPATH')) {
 
 final class CarProductMeta
 {
-    public const META_OTHER_NAME     = '_yktmvm_car_other_name';
-    public const META_SALES_DESC     = '_yktmvm_car_sales_desc';
-    public const META_INSTALLMENT    = '_yktmvm_car_installment';
-    public const META_CATALOG_LINK   = '_yktmvm_car_catalog_link';
-    public const META_PURCHASE_PLANS = '_yktmvm_car_purchase_plans';
+    public const META_OTHER_NAME        = '_yktmvm_car_other_name';
+    public const META_SALES_DESC        = '_yktmvm_car_sales_desc';
+    public const META_INSTALLMENT       = '_yktmvm_car_installment';
+    public const META_CATALOG_LINK      = '_yktmvm_car_catalog_link';
+    public const META_PURCHASE_PLANS    = '_yktmvm_car_purchase_plans';
+    public const META_REGISTRATION_OPEN = '_yktmvm_car_registration_open';
+    public const META_SALES_TYPE        = '_yktmvm_car_sales_type';
+
+    public const SALES_TYPE_CASH        = 'cash';
+    public const SALES_TYPE_INSTALLMENT = 'installment';
+    public const SALES_TYPE_TWO_STAGE   = 'two_stage';
+    public const SALES_TYPE_CORPORATE   = 'corporate';
+
+    /**
+     * Canonical sales-type definitions shared by admin controls, query filters, and UI layers.
+     *
+     * @return array<string, array{slug: string, label: string, tone: string}>
+     */
+    public static function getAllowedSalesTypes(): array
+    {
+        return [
+            self::SALES_TYPE_CASH => [
+                'slug'  => self::SALES_TYPE_CASH,
+                'label' => __('نقدی', 'yktmvm-core'),
+                'tone'  => 'green',
+            ],
+            self::SALES_TYPE_INSTALLMENT => [
+                'slug'  => self::SALES_TYPE_INSTALLMENT,
+                'label' => __('اقساطی', 'yktmvm-core'),
+                'tone'  => 'blue',
+            ],
+            self::SALES_TYPE_TWO_STAGE => [
+                'slug'  => self::SALES_TYPE_TWO_STAGE,
+                'label' => __('دو مرحله‌ای', 'yktmvm-core'),
+                'tone'  => 'purple',
+            ],
+            self::SALES_TYPE_CORPORATE => [
+                'slug'  => self::SALES_TYPE_CORPORATE,
+                'label' => __('شرکتی', 'yktmvm-core'),
+                'tone'  => 'orange',
+            ],
+        ];
+    }
+
+    public static function isValidSalesType(string $slug): bool
+    {
+        $clean = sanitize_key($slug);
+        if ($clean === '') {
+            return false;
+        }
+
+        return array_key_exists($clean, self::getAllowedSalesTypes());
+    }
+
+    /**
+     * Filters and deduplicates raw sales-type input strictly against the canonical whitelist,
+     * preserving canonical ordering. Unknown or non-scalar entries are rejected.
+     *
+     * @param mixed $raw
+     * @return array<int, string>
+     */
+    public static function sanitizeSalesTypes(mixed $raw): array
+    {
+        if (is_string($raw)) {
+            $raw = [$raw];
+        }
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $allowed  = self::getAllowedSalesTypes();
+        $selected = [];
+
+        foreach ($raw as $entry) {
+            if (! is_scalar($entry)) {
+                continue;
+            }
+            $slug = sanitize_key((string) $entry);
+            if ($slug !== '' && array_key_exists($slug, $allowed)) {
+                $selected[$slug] = true;
+            }
+        }
+
+        $ordered = [];
+        foreach (array_keys($allowed) as $canonicalSlug) {
+            if (isset($selected[$canonicalSlug])) {
+                $ordered[] = $canonicalSlug;
+            }
+        }
+
+        return $ordered;
+    }
 
     public function getOtherName(int $productId): string
     {
@@ -97,22 +185,83 @@ final class CarProductMeta
     }
 
     /**
+     * Whether this vehicle is explicitly marked eligible for the Featured Registration section.
+     * Defaults strictly to disabled (`false`) when unset or `'0'`.
+     */
+    public function isRegistrationOpen(int $productId): bool
+    {
+        if ($productId <= 0) {
+            return false;
+        }
+
+        return (string) get_post_meta($productId, self::META_REGISTRATION_OPEN, true) === '1';
+    }
+
+    /**
+     * Returns explicitly assigned canonical sales-type slugs for a product.
+     * Never infers or migrates values from `_yktmvm_car_installment` or `_yktmvm_car_purchase_plans`.
+     *
+     * @return array<int, string>
+     */
+    public function getSalesTypes(int $productId): array
+    {
+        if ($productId <= 0) {
+            return [];
+        }
+
+        $raw = get_post_meta($productId, self::META_SALES_TYPE, false);
+        if (! is_array($raw) || empty($raw)) {
+            return [];
+        }
+
+        return self::sanitizeSalesTypes($raw);
+    }
+
+    /**
+     * Returns structured metadata (`slug`, `label`, `tone`) for each explicitly assigned sales type.
+     *
+     * @return array<int, array{slug: string, label: string, tone: string}>
+     */
+    public function getSalesTypeDetails(int $productId): array
+    {
+        $slugs = $this->getSalesTypes($productId);
+        if (empty($slugs)) {
+            return [];
+        }
+
+        $allowed = self::getAllowedSalesTypes();
+        $details = [];
+
+        foreach ($slugs as $slug) {
+            if (isset($allowed[$slug])) {
+                $details[] = $allowed[$slug];
+            }
+        }
+
+        return $details;
+    }
+
+    /**
      * @return array{
      *   other_name: string,
      *   sales_desc: string,
      *   installment: bool,
      *   catalog_link: string,
-     *   purchase_plans: array<int, string>
+     *   purchase_plans: array<int, string>,
+     *   registration_open: bool,
+     *   sales_types: array<int, string>
      * }
      */
     public function getAll(int $productId): array
     {
         return [
-            'other_name'     => $this->getOtherName($productId),
-            'sales_desc'     => $this->getSalesDescription($productId),
-            'installment'    => $this->hasInstallment($productId),
-            'catalog_link'   => $this->getCatalogLink($productId),
-            'purchase_plans' => $this->getPurchasePlans($productId),
+            'other_name'        => $this->getOtherName($productId),
+            'sales_desc'        => $this->getSalesDescription($productId),
+            'installment'       => $this->hasInstallment($productId),
+            'catalog_link'      => $this->getCatalogLink($productId),
+            'purchase_plans'    => $this->getPurchasePlans($productId),
+            'registration_open' => $this->isRegistrationOpen($productId),
+            'sales_types'       => $this->getSalesTypes($productId),
         ];
     }
 
@@ -124,7 +273,9 @@ final class CarProductMeta
      *   sales_desc?: string,
      *   installment?: bool,
      *   catalog_link?: string,
-     *   purchase_plans?: array<int, string>|string
+     *   purchase_plans?: array<int, string>|string,
+     *   registration_open?: bool,
+     *   sales_types?: array<int, mixed>|string
      * } $data
      */
     public function save(int $productId, array $data): void
@@ -170,6 +321,22 @@ final class CarProductMeta
                 update_post_meta($productId, self::META_PURCHASE_PLANS, $plans);
             } else {
                 delete_post_meta($productId, self::META_PURCHASE_PLANS);
+            }
+        }
+
+        if (array_key_exists('registration_open', $data)) {
+            update_post_meta(
+                $productId,
+                self::META_REGISTRATION_OPEN,
+                ! empty($data['registration_open']) ? '1' : '0'
+            );
+        }
+
+        if (array_key_exists('sales_types', $data)) {
+            $salesTypes = self::sanitizeSalesTypes($data['sales_types']);
+            delete_post_meta($productId, self::META_SALES_TYPE);
+            foreach ($salesTypes as $slug) {
+                add_post_meta($productId, self::META_SALES_TYPE, $slug, false);
             }
         }
 
