@@ -1,0 +1,252 @@
+BALE BOT API — WORDPRESS TECHNICAL KNOWLEDGE BASE
+
+ 1. PURPOSE
+
+Create a comprehensive, reusable, project-independent technical knowledge base that teaches AI coding agents how to integrate, configure, communicate with, and manage Bale messaging bots in WordPress projects.
+
+This document must serve as a practical technical reference for developing Bale bot integrations in both WordPress themes and plugins using PHP.
+
+The documentation must be generic and reusable across different WordPress projects.
+
+Do not include:
+- Project-specific business logic.
+- Project-specific features or requirements.
+- Custom CRM, order, customer, or notification workflows.
+- Project-specific forms or automation systems.
+- Unnecessary architecture or functionality unrelated to Bale Bot API.
+
+The primary objective is to teach AI how Bale Bot API works and how to use its actual methods, parameters, endpoints, and capabilities in WordPress.
+
+ 2. OFFICIAL DOCUMENTATION
+
+Primary reference:
+
+https://docs.bale.ai/
+
+All technical information must be verified against the official Bale documentation.
+
+Do not assume that Bale API behaves exactly like Telegram Bot API.
+
+Never invent methods, parameters, object structures, authentication mechanisms, or capabilities.
+
+If a feature is not explicitly supported by Bale documentation, identify it as unsupported or unverified.
+
+ 3. DOCUMENTATION REQUIREMENTS
+
+Research and document the complete available Bale Bot API capabilities, including:
+
+1. Bot creation and authentication.
+2. API endpoints and HTTP request methods.
+3. API request and response structures.
+4. Error handling and response validation.
+5. Sending text messages.
+6. Message formatting and Markdown.
+7. Inline keyboards.
+8. Reply keyboards.
+9. Callback queries.
+10. Sending images.
+11. Sending videos.
+12. Sending audio and voice messages.
+13. Sending documents.
+14. Sending stickers.
+15. Sending locations and contacts.
+16. Sending media groups.
+17. File uploads and downloads.
+18. Editing and deleting messages.
+19. Receiving updates.
+20. Long polling.
+21. Webhooks.
+22. Chat information and management.
+23. Group and channel operations.
+24. Forum topics.
+25. Bot commands and profile settings.
+26. Sticker management.
+27. Business Bot API.
+28. Wallet and payment-related methods.
+29. Rate limits and request restrictions.
+30. Security considerations.
+
+Include all currently documented methods and their actual parameter structures.
+
+For every important method, provide:
+- Exact method name.
+- HTTP method.
+- Required parameters.
+- Optional parameters.
+- Parameter data types.
+- Expected response structure.
+- Relevant restrictions.
+- A practical PHP example.
+
+ 4. WORDPRESS PHP IMPLEMENTATION
+
+All implementation examples must be compatible with WordPress.
+
+Use:
+- PHP.
+- WordPress HTTP API.
+- wp_remote_get().
+- wp_remote_post().
+- wp_remote_request().
+- WP_Error.
+- wp_json_encode().
+- WordPress REST API.
+- WordPress security and sanitization functions.
+
+Examples should demonstrate how to communicate with Bale without requiring third-party PHP libraries unless absolutely necessary.
+
+Include reusable examples for:
+- Creating an API client.
+- Authenticating with a bot token.
+- Calling arbitrary Bale API methods.
+- Sending messages.
+- Sending media.
+- Uploading files.
+- Receiving updates.
+- Processing webhook requests.
+- Handling callback queries.
+- Handling API errors.
+
+Keep examples generic and independent of any particular project.
+
+ 5. COMPLETE PRACTICAL EXAMPLE
+
+Provide at least one comprehensive, end-to-end PHP example demonstrating actual interaction with Bale.
+
+The example must include:
+
+1. Bot token configuration.
+2. API client initialization.
+3. Calling getMe.
+4. Sending a Persian text message.
+5. Sending a message with an inline keyboard.
+6. Sending a message with a reply keyboard.
+7. Sending an image or document.
+8. Handling a callback query.
+9. Receiving an incoming update through a webhook.
+10. Processing API responses and errors.
+
+Use realistic method names and parameters verified against the official documentation.
+
+Clearly distinguish illustrative values from actual credentials.
+
+Never expose real tokens.
+
+ 6. SECURITY
+
+Explain the security requirements for WordPress integrations:
+
+- Secure bot token storage.
+- Never expose tokens in frontend JavaScript.
+- Never commit credentials to public repositories.
+- Validate incoming webhook data.
+- Treat all incoming updates as untrusted input.
+- Prevent duplicate update processing.
+- Validate callback actions and user permissions.
+- Sanitize user input.
+- Escape output.
+- Validate uploaded files.
+- Handle sensitive information carefully.
+- Avoid logging tokens or sensitive data.
+- Apply WordPress capability checks and nonces to administrative actions.
+
+Do not assume that security mechanisms available in Telegram are also available in Bale.
+
+ 7. WORDPRESS ARCHITECTURE
+
+Explain how Bale integration can be implemented in:
+
+- A standalone WordPress plugin.
+- An existing WordPress plugin.
+- A WordPress theme.
+
+Explain the appropriate use of reusable PHP classes and functions.
+
+Keep the architecture lightweight.
+
+Do not impose an unnecessarily complicated framework or create project-specific architecture.
+
+The examples should be easy for an AI coding agent to adapt to an existing WordPress codebase.
+
+ 8. TECHNICAL ACCURACY
+
+This is a technical reference, not a marketing document.
+
+Prioritize correctness over length.
+
+For every API method:
+- Verify its existence.
+- Verify parameter names.
+- Verify parameter types.
+- Verify endpoint requirements.
+- Verify file upload behavior.
+- Verify documented restrictions.
+
+If the official documentation does not provide sufficient information, explicitly mark the detail as requiring verification.
+
+Do not copy Telegram-specific implementations without verifying Bale compatibility.
+
+ 9. TOKEN EFFICIENCY
+
+This document will be used as a persistent technical reference by AI coding agents.
+
+Optimize it for low token consumption during future development.
+
+Requirements:
+- Avoid repetitive explanations.
+- Avoid unnecessary introductions.
+- Use concise technical language.
+- Use structured sections.
+- Use compact parameter tables.
+- Use reusable examples.
+- Avoid repeating the same API information.
+- Avoid unnecessary theoretical explanations.
+- Prefer direct implementation guidance.
+
+The AI should be able to locate the required API method and implementation pattern without researching the entire documentation again.
+
+ 10. UPDATE AND MAINTENANCE
+
+Always reference the official documentation:
+
+https://docs.bale.ai/
+
+When updating this knowledge base:
+
+1. Check the official documentation for changes.
+2. Identify newly introduced methods.
+3. Identify modified parameters.
+4. Identify deprecated methods.
+5. Verify changed restrictions.
+6. Update only the affected sections.
+7. Preserve valid existing examples.
+8. Record the review date.
+9. Never introduce unverified assumptions.
+
+Do not repeat a complete investigation when only one API feature needs updating.
+
+ 11. OUTPUT REQUIREMENTS
+
+Produce one complete technical documentation file:
+
+BALE-WORDPRESS-BOT-API-GUIDE.txt
+
+The file must:
+
+- Be written entirely in English.
+- Use UTF-8 encoding.
+- Contain no Persian prose.
+- Be structured with numbered headings.
+- Use plain-text-friendly formatting.
+- Be easy to convert into Markdown later.
+- Contain practical PHP code examples.
+- Contain no project-specific implementation.
+- Cover all documented and relevant Bale Bot API capabilities.
+
+The final document must be sufficiently complete that an AI coding agent can use it as its primary Bale integration reference when developing WordPress themes and plugins.
+
+Do not return a superficial overview.
+
+Do not omit important API methods simply to reduce document length.
+
+The objective is a reliable, comprehensive, technically accurate, reusable Bale Bot API knowledge base.
