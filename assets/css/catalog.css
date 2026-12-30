@@ -1,0 +1,615 @@
+/**
+ * FOWNIX 501 — Layer C Conditional Vehicle Catalog Components (`catalog.css`).
+ *
+ * Loaded conditionally ONLY on WooCommerce catalog contexts (`is_shop()` / `is_product_taxonomy()`).
+ * Direction: Modern Automotive — Light Premium (strictly aligned with `tokens.css`).
+ *
+ * Covers:
+ * - Vertical stack container for Featured Registration Vehicles (no carousel, no horizontal scroll)
+ * - Full-width horizontal desktop Featured Registration Vehicle Card
+ * - Responsive tablet/mobile vertical card transformation
+ * - Reduced-motion and keyboard focus safeguards
+ */
+
+/* ==========================================================================
+   Featured Registration Vehicles — Vertical Stack Container
+   ========================================================================== */
+.yktmvm-featured-reg-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--yktmvm-space-5);
+}
+
+/* ==========================================================================
+   Featured Registration Vehicle Card (Full-Width Horizontal Desktop Card)
+   ========================================================================== */
+.yktmvm-featured-reg-card {
+    display: grid;
+    grid-template-columns: minmax(300px, 42%) minmax(0, 1fr);
+    background-color: var(--yktmvm-white);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-md);
+    box-shadow: var(--yktmvm-shadow-sm);
+    overflow: hidden;
+    transition:
+        border-color var(--yktmvm-duration) var(--yktmvm-ease),
+        box-shadow var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-featured-reg-card:hover {
+    border-color: var(--yktmvm-border-strong);
+    box-shadow: var(--yktmvm-shadow-md);
+}
+
+.yktmvm-featured-reg-card__media {
+    display: block;
+    position: relative;
+    height: 100%;
+    min-height: 280px;
+    background-color: var(--yktmvm-surface-soft);
+    overflow: hidden;
+}
+
+.yktmvm-featured-reg-card__media:focus-visible {
+    outline: 2px solid var(--yktmvm-primary);
+    outline-offset: -3px;
+}
+
+.yktmvm-featured-reg-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 360ms var(--yktmvm-ease);
+}
+
+.yktmvm-featured-reg-card:hover .yktmvm-featured-reg-card__img {
+    transform: scale(1.03);
+}
+
+.yktmvm-featured-reg-card__fallback {
+    min-height: 240px;
+}
+
+.yktmvm-featured-reg-card__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.35rem, 2.4vw, 2rem);
+    min-width: 0;
+}
+
+.yktmvm-featured-reg-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem var(--yktmvm-space-3);
+    margin-bottom: var(--yktmvm-space-3);
+}
+
+/* Calm, high-contrast registration availability indicator (Contrast ~7.2:1) */
+.yktmvm-reg-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.72rem;
+    border: 1px solid #BFD9F2;
+    border-radius: 8px;
+    background-color: var(--yktmvm-primary-soft);
+    color: var(--yktmvm-primary-hover);
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.yktmvm-reg-status__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--yktmvm-primary);
+    flex-shrink: 0;
+}
+
+.yktmvm-featured-reg-card__brand {
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 700;
+    color: var(--yktmvm-navy);
+    line-height: 1.4;
+}
+
+.yktmvm-featured-reg-card__title {
+    margin: 0 0 var(--yktmvm-space-2);
+    font-size: clamp(1.22rem, 1.85vw, 1.52rem);
+    line-height: 1.38;
+    color: var(--yktmvm-navy);
+    overflow-wrap: break-word;
+}
+
+.yktmvm-featured-reg-card__title a:hover {
+    color: var(--yktmvm-primary);
+}
+
+.yktmvm-featured-reg-card__meta {
+    margin-bottom: var(--yktmvm-space-3);
+}
+
+.yktmvm-featured-reg-card__summary {
+    margin: 0 0 var(--yktmvm-space-4);
+    font-size: var(--yktmvm-text-sm);
+    line-height: 1.8;
+    color: var(--yktmvm-ink-muted-strong);
+    max-width: 66ch;
+}
+
+.yktmvm-featured-reg-card__badges {
+    margin-bottom: var(--yktmvm-space-4);
+}
+
+.yktmvm-featured-reg-card__footer {
+    margin-top: auto;
+    padding-top: var(--yktmvm-space-4);
+    border-top: 1px solid var(--yktmvm-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--yktmvm-space-4);
+}
+
+.yktmvm-featured-reg-card__price-wrap {
+    min-width: 0;
+}
+
+.yktmvm-featured-reg-card__price {
+    margin: 0;
+    font-size: clamp(1.06rem, 1.5vw, 1.24rem);
+    font-weight: 700;
+    color: var(--yktmvm-navy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.yktmvm-featured-reg-card__price--inquiry {
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 600;
+    color: var(--yktmvm-ink-muted-strong);
+}
+
+.yktmvm-featured-reg-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--yktmvm-space-3);
+}
+
+.yktmvm-featured-reg-card__actions .yktmvm-btn {
+    min-height: 46px;
+}
+
+.yktmvm-featured-reg-card__actions .yktmvm-btn svg {
+    flex-shrink: 0;
+    transition: transform var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-featured-reg-card__actions .yktmvm-btn:hover svg {
+    transform: translateX(-3px);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablet & Mobile Vertical Stack)
+   ========================================================================== */
+@media (max-width: 900px) {
+    .yktmvm-featured-reg-card {
+        grid-template-columns: 1fr;
+    }
+
+    .yktmvm-featured-reg-card__media {
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 3 / 2;
+    }
+
+    .yktmvm-featured-reg-card__footer {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--yktmvm-space-3);
+    }
+
+    .yktmvm-featured-reg-card__actions {
+        width: 100%;
+    }
+
+    .yktmvm-featured-reg-card__actions .yktmvm-btn {
+        flex: 1 1 180px;
+    }
+}
+
+@media (max-width: 560px) {
+    .yktmvm-featured-reg-card__body {
+        padding: var(--yktmvm-space-4);
+    }
+
+    .yktmvm-featured-reg-card__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .yktmvm-featured-reg-card__actions .yktmvm-btn {
+        width: 100%;
+        flex: 0 0 auto;
+        white-space: normal;
+    }
+}
+
+/* ==========================================================================
+   Catalog Archive Sections (Phase 04 Assembly)
+   ========================================================================== */
+.yktmvm-catalog-hero__content {
+    max-width: 760px;
+}
+
+.yktmvm-catalog-featured {
+    padding-block: var(--yktmvm-space-7);
+    background-color: var(--yktmvm-bg);
+}
+
+.yktmvm-catalog-section-head {
+    margin-bottom: var(--yktmvm-space-5);
+}
+
+/* ==========================================================================
+   Section 03: Catalog Brand & Sales-Type Filter Bar
+   ========================================================================== */
+.yktmvm-catalog-filters-band {
+    padding-block: var(--yktmvm-space-5);
+    background-color: var(--yktmvm-surface-soft);
+    border-top: 1px solid var(--yktmvm-border);
+}
+
+.yktmvm-catalog-filters-card {
+    padding: var(--yktmvm-space-5);
+    background-color: var(--yktmvm-white);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-md);
+    box-shadow: var(--yktmvm-shadow-xs);
+}
+
+.yktmvm-catalog-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--yktmvm-space-4);
+}
+
+.yktmvm-filter-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--yktmvm-space-3);
+}
+
+.yktmvm-filter-group + .yktmvm-filter-group {
+    padding-top: var(--yktmvm-space-4);
+    border-top: 1px solid var(--yktmvm-surface-soft);
+}
+
+.yktmvm-filter-group__label {
+    min-width: 96px;
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 700;
+    color: var(--yktmvm-navy);
+    flex-shrink: 0;
+}
+
+.yktmvm-filter-group__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 260px;
+}
+
+.yktmvm-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.5rem 0.95rem;
+    border: 1px solid var(--yktmvm-border-strong);
+    border-radius: var(--yktmvm-radius-xs);
+    background-color: var(--yktmvm-white);
+    color: var(--yktmvm-navy);
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 600;
+    line-height: 1.3;
+    transition:
+        background-color var(--yktmvm-duration) var(--yktmvm-ease),
+        border-color var(--yktmvm-duration) var(--yktmvm-ease),
+        color var(--yktmvm-duration) var(--yktmvm-ease),
+        box-shadow var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-filter-chip:hover {
+    border-color: var(--yktmvm-primary);
+    background-color: var(--yktmvm-primary-soft);
+    color: var(--yktmvm-primary-hover);
+}
+
+.yktmvm-filter-chip.is-active {
+    border-color: var(--yktmvm-primary);
+    background-color: var(--yktmvm-primary);
+    color: var(--yktmvm-white);
+    box-shadow: 0 2px 8px rgba(15, 108, 189, 0.18);
+}
+
+.yktmvm-filter-chip__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+.yktmvm-filter-chip--cash .yktmvm-filter-chip__dot {
+    background-color: #065F46;
+}
+
+.yktmvm-filter-chip--installment .yktmvm-filter-chip__dot {
+    background-color: #1E40AF;
+}
+
+.yktmvm-filter-chip--two_stage .yktmvm-filter-chip__dot {
+    background-color: #5B21B6;
+}
+
+.yktmvm-filter-chip--corporate .yktmvm-filter-chip__dot {
+    background-color: #9A3412;
+}
+
+.yktmvm-filter-chip--sales.is-active .yktmvm-filter-chip__dot {
+    background-color: var(--yktmvm-white);
+}
+
+.yktmvm-active-filters {
+    margin-top: var(--yktmvm-space-4);
+    padding-top: var(--yktmvm-space-4);
+    border-top: 1px solid var(--yktmvm-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem var(--yktmvm-space-3);
+}
+
+.yktmvm-active-filters__label {
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 700;
+    color: var(--yktmvm-ink-muted-strong);
+}
+
+.yktmvm-active-filters__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.yktmvm-active-filter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #BFD9F2;
+    border-radius: 8px;
+    background-color: var(--yktmvm-primary-soft);
+    color: var(--yktmvm-primary-hover);
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 600;
+}
+
+.yktmvm-active-filter-tag:hover {
+    border-color: var(--yktmvm-primary);
+    background-color: #DCECFB;
+}
+
+.yktmvm-active-filters__reset {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0.3rem 0.65rem;
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 700;
+    color: var(--yktmvm-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.yktmvm-active-filters__reset:hover {
+    color: var(--yktmvm-primary-hover);
+}
+
+/* ==========================================================================
+   Section 04: Main Vehicle Listing Header & Empty State
+   ========================================================================== */
+.yktmvm-catalog-main {
+    padding-top: var(--yktmvm-space-5);
+}
+
+.yktmvm-catalog-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--yktmvm-space-4);
+    margin-bottom: var(--yktmvm-space-5);
+}
+
+.yktmvm-catalog-list-head__info {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem var(--yktmvm-space-3);
+}
+
+.yktmvm-catalog-list-head__title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-catalog-list-head__count {
+    margin: 0;
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 600;
+    color: var(--yktmvm-ink-muted-strong);
+    font-variant-numeric: tabular-nums;
+}
+
+.yktmvm-catalog-empty__actions {
+    margin-top: var(--yktmvm-space-4);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--yktmvm-space-3);
+}
+
+/* ==========================================================================
+   Section 06: Editorial Content (Shop Description / Taxonomy Description)
+   ========================================================================== */
+.yktmvm-catalog-editorial-section {
+    padding-block: var(--yktmvm-space-7);
+}
+
+.yktmvm-catalog-editorial {
+    max-width: 880px;
+}
+
+.yktmvm-catalog-editorial__title {
+    margin: 0 0 var(--yktmvm-space-4);
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-catalog-editorial__body {
+    max-width: 74ch;
+    font-size: var(--yktmvm-text-md);
+}
+
+/* ==========================================================================
+   Section 07: Expert Consultation Band Extensions
+   ========================================================================== */
+.yktmvm-catalog-consult {
+    align-items: flex-start;
+}
+
+.yktmvm-catalog-consult__copy {
+    flex: 1 1 380px;
+    min-width: 0;
+}
+
+.yktmvm-catalog-consult__meta {
+    margin: var(--yktmvm-space-5) 0 0;
+    padding: var(--yktmvm-space-4) 0 0;
+    border-top: 1px solid var(--yktmvm-border-dark);
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem var(--yktmvm-space-5);
+}
+
+.yktmvm-catalog-consult__meta-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+    font-size: var(--yktmvm-text-sm);
+    line-height: 1.65;
+}
+
+.yktmvm-catalog-consult__meta-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+}
+
+.yktmvm-catalog-consult__meta-link,
+.yktmvm-catalog-consult__meta-val {
+    color: var(--yktmvm-white);
+    font-weight: 600;
+}
+
+.yktmvm-catalog-consult__meta-link:hover {
+    color: var(--yktmvm-accent);
+}
+
+.yktmvm-catalog-consult__actions {
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 240px;
+}
+
+@media (max-width: 1024px) {
+    .yktmvm-catalog-consult__actions {
+        flex-direction: row;
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .yktmvm-catalog-filters-card {
+        padding: var(--yktmvm-space-4);
+    }
+
+    .yktmvm-filter-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--yktmvm-space-2);
+    }
+
+    .yktmvm-filter-group__label {
+        min-width: 0;
+    }
+
+    .yktmvm-filter-group__options {
+        width: 100%;
+        flex-basis: auto;
+    }
+
+    .yktmvm-active-filters__reset {
+        margin-inline-start: 0;
+    }
+
+    .yktmvm-catalog-consult__meta {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .yktmvm-catalog-list-head {
+        align-items: flex-start;
+    }
+
+    .yktmvm-catalog-list-head .yktmvm-archive-toolbar,
+    .yktmvm-catalog-list-head .yktmvm-archive-ordering,
+    .yktmvm-catalog-list-head .yktmvm-archive-ordering select {
+        width: 100%;
+    }
+
+    .yktmvm-catalog-consult__actions {
+        flex-direction: column;
+    }
+
+    .yktmvm-catalog-consult__actions .yktmvm-btn {
+        width: 100%;
+        white-space: normal;
+    }
+}
+
+/* ==========================================================================
+   Reduced Motion Safeguard
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .yktmvm-featured-reg-card:hover .yktmvm-featured-reg-card__img,
+    .yktmvm-featured-reg-card__actions .yktmvm-btn:hover svg {
+        transform: none;
+    }
+}

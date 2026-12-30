@@ -119,6 +119,133 @@ final class CoreAdapter
     }
 
     /**
+     * Read-only catalog presentation DTO for a single vehicle product.
+     * Strictly delegates to `yktmvm-core` `CatalogService::getProductCatalogData()`.
+     *
+     * @return array{
+     *   brand: array{term_id: int, slug: string, name: string, url: string}|null,
+     *   sales_types: array<int, array{slug: string, label: string, tone: string}>,
+     *   sales_type_slugs: array<int, string>,
+     *   registration_open: bool,
+     *   other_name: string
+     * }
+     */
+    public function getProductCatalogData(int $productId): array
+    {
+        if ($productId > 0 && $this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->getProductCatalogData($productId);
+        }
+
+        return [
+            'brand'             => null,
+            'sales_types'       => [],
+            'sales_type_slugs'  => [],
+            'registration_open' => false,
+            'other_name'        => '',
+        ];
+    }
+
+    /**
+     * Read-only list of available WooCommerce `product_brand` terms in canonical dealership order.
+     *
+     * @return array<int, array{term_id: int, slug: string, name: string, count: int, url: string}>
+     */
+    public function getAvailableBrands(bool $hideEmpty = true): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->getAvailableBrands($hideEmpty);
+        }
+
+        return [];
+    }
+
+    /**
+     * Read-only canonical sales-type filter options from `yktmvm-core`.
+     *
+     * @return array<string, array{slug: string, label: string, tone: string}>
+     */
+    public function getAvailableSalesTypes(): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->getAvailableSalesTypes();
+        }
+
+        return [];
+    }
+
+    /**
+     * Read-only validated active catalog filters from the current request.
+     *
+     * @return array{
+     *   brand: string,
+     *   sales_type: string,
+     *   has_filters: bool,
+     *   has_get_brand: bool,
+     *   has_sales_type: bool
+     * }
+     */
+    public function getActiveCatalogFilters(): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->getActiveFiltersFromRequest();
+        }
+
+        return [
+            'brand'          => '',
+            'sales_type'     => '',
+            'has_filters'    => false,
+            'has_get_brand'  => false,
+            'has_sales_type' => false,
+        ];
+    }
+
+    /**
+     * Builds a deterministic, crawlable catalog filter URL via `yktmvm-core` `CatalogService`.
+     *
+     * @param array{brand?: string, sales_type?: string} $filters
+     * @param array<int, string>                         $preserveParams
+     */
+    public function buildCatalogFilterUrl(
+        string $baseUrl,
+        array $filters = [],
+        array $preserveParams = ['orderby']
+    ): string {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->buildFilterUrl($baseUrl, $filters, $preserveParams);
+        }
+
+        return $baseUrl;
+    }
+
+    /**
+     * Returns validated catalog query arguments to preserve across pagination links.
+     *
+     * @return array<string, string>
+     */
+    public function getCatalogPaginationQueryArgs(): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->getPaginationQueryArgs();
+        }
+
+        return [];
+    }
+
+    /**
+     * Returns published, catalog-visible product IDs marked registration-open in `yktmvm-core`.
+     *
+     * @return array<int, int>
+     */
+    public function getFeaturedRegistrationProductIds(int $limit = 12, string $brandSlug = ''): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            return yktmvm_core()->catalog()->getFeaturedRegistrationProductIds($limit, $brandSlug);
+        }
+
+        return [];
+    }
+
+    /**
      * @return array<int, array{endpoint: string, label: string, url: string, is_active: bool}>
      */
     public function getAccountNavItems(): array

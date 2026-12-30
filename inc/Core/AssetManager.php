@@ -78,6 +78,10 @@ final class AssetManager
         wp_enqueue_style('yktmvm-pages', YKTMVM_URI . '/assets/css/pages.css', ['yktmvm-components'], YKTMVM_VERSION);
 
         // Conditional module stylesheets
+        if ($this->isCatalogContext()) {
+            wp_enqueue_style('yktmvm-catalog', YKTMVM_URI . '/assets/css/catalog.css', ['yktmvm-components'], YKTMVM_VERSION);
+        }
+
         if ($this->isRequestCheckoutContext()) {
             wp_enqueue_style('yktmvm-request', YKTMVM_URI . '/assets/css/request-checkout.css', ['yktmvm-components'], YKTMVM_VERSION);
         }
@@ -223,6 +227,17 @@ final class AssetManager
         }
         global $post;
         if ($post instanceof \WP_Post && has_shortcode((string) $post->post_content, 'yktmvm_request_checkout')) {
+            return true;
+        }
+        return false;
+    }
+
+    private function isCatalogContext(): bool
+    {
+        if (function_exists('is_shop') && is_shop()) {
+            return true;
+        }
+        if (function_exists('is_product_taxonomy') && is_product_taxonomy()) {
             return true;
         }
         return false;

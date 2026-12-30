@@ -1048,6 +1048,12 @@
     overflow: hidden;
 }
 
+.yktmvm-vehicle-card__media:focus-visible,
+.yktmvm-article-card__media:focus-visible {
+    outline: 2px solid var(--yktmvm-primary);
+    outline-offset: -3px;
+}
+
 .yktmvm-vehicle-card__img,
 .yktmvm-article-card__img {
     width: 100%;
@@ -1091,16 +1097,100 @@
     padding: 1.35rem;
 }
 
+.yktmvm-vehicle-card__brand {
+    margin: 0 0 0.35rem;
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--yktmvm-primary);
+    line-height: 1.4;
+}
+
 .yktmvm-vehicle-card__title,
 .yktmvm-article-card__title {
-    margin: 0.5rem 0 0.6rem;
+    margin: 0 0 0.5rem;
     font-size: 1.08rem;
     line-height: 1.45;
+    color: var(--yktmvm-navy);
+    overflow-wrap: break-word;
+}
+
+.yktmvm-article-card__title {
+    margin-top: 0.5rem;
+    margin-bottom: 0.6rem;
 }
 
 .yktmvm-vehicle-card__title a:hover,
 .yktmvm-article-card__title a:hover {
     color: var(--yktmvm-primary);
+}
+
+.yktmvm-vehicle-card__meta {
+    margin-bottom: var(--yktmvm-space-3);
+}
+
+/* ==========================================================================
+   Canonical Sales-Type Badges (WCAG AA Verified Color + Text System)
+   ========================================================================== */
+.yktmvm-sales-badges {
+    margin: 0 0 var(--yktmvm-space-3);
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.yktmvm-sales-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    border: 1px solid var(--yktmvm-border);
+    border-radius: 8px;
+    background-color: var(--yktmvm-surface-soft);
+    color: var(--yktmvm-navy);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.45;
+    white-space: nowrap;
+}
+
+.yktmvm-sales-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: currentColor;
+    flex-shrink: 0;
+}
+
+/* نقدی — Green (Contrast ~7.7:1) */
+.yktmvm-sales-badge--cash {
+    background-color: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #065F46;
+}
+
+/* اقساطی — Blue (Contrast ~8.3:1) */
+.yktmvm-sales-badge--installment {
+    background-color: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #1E40AF;
+}
+
+/* دو مرحله‌ای — Purple (Contrast ~8.7:1) */
+.yktmvm-sales-badge--two_stage {
+    background-color: #F5F3FF;
+    border-color: #DDD6FE;
+    color: #5B21B6;
+}
+
+/* شرکتی — Orange (Contrast ~7.1:1) */
+.yktmvm-sales-badge--corporate {
+    background-color: #FFF7ED;
+    border-color: #FED7AA;
+    color: #9A3412;
 }
 
 .yktmvm-vehicle-card__price {
@@ -1114,7 +1204,7 @@
 .yktmvm-vehicle-card__price--inquiry {
     font-weight: 500;
     font-size: var(--yktmvm-text-xs);
-    color: var(--yktmvm-ink-muted);
+    color: var(--yktmvm-ink-muted-strong);
 }
 
 .yktmvm-vehicle-card__actions {
@@ -1122,9 +1212,41 @@
     padding-top: var(--yktmvm-space-3);
     border-top: 1px solid var(--yktmvm-border);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--yktmvm-space-3);
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.55rem;
+}
+
+.yktmvm-vehicle-card__cta-primary {
+    flex: 1 1 120px;
+    min-height: 44px;
+    white-space: normal;
+}
+
+.yktmvm-vehicle-card__cta-details {
+    flex: 1 1 155px;
+    min-height: 44px;
+    white-space: normal;
+    padding-inline: 0.8rem;
+}
+
+.yktmvm-vehicle-card__cta-details svg {
+    flex-shrink: 0;
+    transition: transform var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-vehicle-card__cta-details:hover svg {
+    transform: translateX(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yktmvm-vehicle-card:hover,
+    .yktmvm-article-card:hover,
+    .yktmvm-vehicle-card:hover .yktmvm-vehicle-card__img,
+    .yktmvm-article-card:hover .yktmvm-article-card__img,
+    .yktmvm-vehicle-card__cta-details:hover svg {
+        transform: none;
+    }
 }
 
 .yktmvm-article-card__excerpt {
