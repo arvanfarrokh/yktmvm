@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace YktmvmCore\Admin;
 
 use YktmvmCore\Domain\Car\CarProductMeta;
+use YktmvmCore\Domain\Catalog\CatalogService;
 
 if (! defined('ABSPATH')) {
     exit;
@@ -20,9 +21,10 @@ if (! defined('ABSPATH')) {
 
 final class CarProductMetaBox
 {
-    public const META_BOX_ID   = 'yktmvm_car_product_meta';
-    private const NONCE_ACTION = 'yktmvm_save_car_product_meta';
-    private const NONCE_FIELD  = 'yktmvm_car_product_meta_nonce';
+    public const META_BOX_ID    = 'yktmvm_car_product_meta';
+    private const NONCE_ACTION  = 'yktmvm_save_car_product_meta';
+    private const NONCE_FIELD   = 'yktmvm_car_product_meta_nonce';
+    private const NOTICE_PREFIX = 'yktmvm_car_meta_notice_';
 
     public function __construct(private readonly CarProductMeta $carMeta)
     {
@@ -31,7 +33,8 @@ final class CarProductMetaBox
     public function register(): void
     {
         add_action('add_meta_boxes', [$this, 'registerMetaBox']);
-        add_action('save_post_product', [$this, 'saveMetaBox'], 10, 2);
+        add_action('save_post_product', [$this, 'saveMetaBox'], 20, 2);
+        add_action('admin_notices', [$this, 'renderAdminNotices']);
     }
 
     public function registerMetaBox(): void
@@ -50,6 +53,40 @@ final class CarProductMetaBox
         );
     }
 
+    public function renderAdminNotices(): void
+    {
+        if (! is_admin() || ! current_user_can('edit_products')) {
+            return;
+        }
+
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if (! ($screen instanceof \WP_Screen) || $screen->post_type !== 'product') {
+            return;
+        }
+
+        $postId = isset($_GET['post']) ? absint($_GET['post']) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only post ID for current edit screen notice lookup.
+        $userId = get_current_user_id();
+        if ($postId <= 0 || $userId <= 0) {
+            return;
+        }
+
+        $transientKey = self::NOTICE_PREFIX . $userId . '_' . $postId;
+        $notices      = get_transient($transientKey);
+        if (! is_array($notices) || empty($notices)) {
+            return;
+        }
+
+        delete_transient($transientKey);
+
+        foreach ($notices as $notice) {
+            if (! is_array($notice) || empty($notice['message'])) {
+                continue;
+            }
+            $type = (isset($notice['type']) && $notice['type'] === 'error') ? 'notice-error' : 'notice-warning';
+            echo '<div class="notice ' . esc_attr($type) . ' is-dismissible"><p>' . esc_html((string) $notice['message']) . '</p></div>';
+        }
+    }
+
     public function renderMetaBox(mixed $post): void
     {
         if (! ($post instanceof \WP_Post) || ! current_user_can('edit_post', $post->ID)) {
@@ -58,9 +95,15 @@ final class CarProductMetaBox
 
         wp_nonce_field(self::NONCE_ACTION, self::NONCE_FIELD);
 
-        $data         = $this->carMeta->getAll($post->ID);
-        $plansLines   = implode("\n", $data['purchase_plans']);
-        $salesOptions = CarProductMeta::getAllowedSalesTypes();
+        $data                = $this->carMeta->getAll($post->ID);
+        $plansLines          = implode("\n", $data['purchase_plans']);
+        $salesOptions        = CarProductMeta::getAllowedSalesTypes();
+        $availabilityOptions = CarProductMeta::getAllowedAvailabilityStatuses();
+        $priceStatusOptions  = CarProductMeta::getAllowedPriceStatuses();
+        $priceIntegrity      = $this->carMeta->evaluateNativePriceIntegrity($post->ID);
+        $currencySymbol      = function_exists('get_woocommerce_currency_symbol')
+            ? trim(wp_strip_all_tags((string) get_woocommerce_currency_symbol()))
+            : '';
         ?>
         <div class="yktmvm-car-meta-box">
             <p>
@@ -75,6 +118,83 @@ final class CarProductMetaBox
                 class="widefat"
                 value="<?php echo esc_attr($data['other_name']); ?>"
             />
+
+            <hr />
+
+            <p>
+                <label for="yktmvm_car_availability_status">
+                    <strong><?php esc_html_e('وضعیت عرضه خودرو', 'yktmvm-core'); ?></strong>
+                </label>
+            </p>
+            <select
+                id="yktmvm_car_availability_status"
+                name="yktmvm_car_availability_status"
+                class="regular-text"
+            >
+                <?php foreach ($availabilityOptions as $slug => $option) : ?>
+                    <option value="<?php echo esc_attr($slug); ?>" <?php selected($data['availability_status'], $slug); ?>>
+                        <?php echo esc_html($option['label']); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <p class="description">
+                <?php esc_html_e('وضعیت عرضه خودرو توسط نمایندگی را مشخص می‌کند و مستقل از موجودی فیزیکی انبار است.', 'yktmvm-core'); ?>
+            </p>
+
+            <hr />
+
+            <p>
+                <label for="yktmvm_car_price_status">
+                    <strong><?php esc_html_e('وضعیت قیمت نمایندگی', 'yktmvm-core'); ?></strong>
+                </label>
+            </p>
+            <select
+                id="yktmvm_car_price_status"
+                name="yktmvm_car_price_status"
+                class="regular-text"
+            >
+                <?php foreach ($priceStatusOptions as $slug => $option) : ?>
+                    <option value="<?php echo esc_attr($slug); ?>" <?php selected($data['price_status'], $slug); ?>>
+                        <?php echo esc_html($option['label']); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <p class="description">
+                <?php esc_html_e('وضعیت اعتبار و به‌روزرسانی قیمت نمایندگی را مشخص می‌کند. انتخاب قیمت معتبر باید پس از بررسی و تأیید قیمت انجام شود.', 'yktmvm-core'); ?>
+            </p>
+            <?php if ($priceIntegrity['has_integrity_error']) : ?>
+                <div class="notice notice-warning inline" role="alert">
+                    <p><?php echo esc_html($priceIntegrity['integrity_error_message']); ?></p>
+                </div>
+            <?php endif; ?>
+
+            <hr />
+
+            <p>
+                <label for="yktmvm_car_market_price">
+                    <strong>
+                        <?php
+                        echo esc_html__('قیمت بازار', 'yktmvm-core');
+                        if ($currencySymbol !== '') {
+                            echo ' (' . esc_html($currencySymbol) . ')';
+                        }
+                        ?>
+                    </strong>
+                </label>
+            </p>
+            <input
+                type="text"
+                inputmode="decimal"
+                id="yktmvm_car_market_price"
+                name="yktmvm_car_market_price"
+                class="regular-text"
+                dir="ltr"
+                value="<?php echo esc_attr($data['market_price']); ?>"
+                placeholder="<?php esc_attr_e('مثال: 2450000000', 'yktmvm-core'); ?>"
+            />
+            <p class="description">
+                <?php esc_html_e('قیمت بازار خودرو را مستقل از قیمت نمایندگی ثبت می‌کند. این مقدار در محاسبات خرید و اقساط استفاده نمی‌شود. برای پاک کردن فیلد آن را خالی بگذارید.', 'yktmvm-core'); ?>
+            </p>
 
             <hr />
 
@@ -222,6 +342,7 @@ final class CarProductMetaBox
             return;
         }
 
+        $notices       = [];
         $rawSalesTypes = [];
         if (isset($_POST['yktmvm_car_sales_type']) && is_array($_POST['yktmvm_car_sales_type'])) {
             $rawSalesTypes = wp_unslash($_POST['yktmvm_car_sales_type']);
@@ -249,6 +370,62 @@ final class CarProductMetaBox
             $payload['catalog_link'] = wp_unslash($_POST['yktmvm_car_catalog_link']);
         }
 
+        if (isset($_POST['yktmvm_car_availability_status']) && is_string($_POST['yktmvm_car_availability_status'])) {
+            $rawAvailability = wp_unslash($_POST['yktmvm_car_availability_status']);
+            if (CarProductMeta::isValidAvailabilityStatus($rawAvailability)) {
+                $payload['availability_status'] = $rawAvailability;
+            } else {
+                $notices[] = [
+                    'type'    => 'error',
+                    'message' => __('مقدار نامعتبر برای «وضعیت عرضه خودرو» رد شد و ذخیره نگردید.', 'yktmvm-core'),
+                ];
+            }
+        }
+
+        if (isset($_POST['yktmvm_car_price_status']) && is_string($_POST['yktmvm_car_price_status'])) {
+            $rawPriceStatus = wp_unslash($_POST['yktmvm_car_price_status']);
+            if (CarProductMeta::isValidPriceStatus($rawPriceStatus)) {
+                $payload['price_status'] = $rawPriceStatus;
+            } else {
+                $notices[] = [
+                    'type'    => 'error',
+                    'message' => __('مقدار نامعتبر برای «وضعیت قیمت نمایندگی» رد شد و ذخیره نگردید.', 'yktmvm-core'),
+                ];
+            }
+        }
+
+        if (isset($_POST['yktmvm_car_market_price']) && is_string($_POST['yktmvm_car_market_price'])) {
+            $rawMarketPrice = wp_unslash($_POST['yktmvm_car_market_price']);
+            $parsedMarket   = CarProductMeta::parseMarketPriceInput($rawMarketPrice);
+            if ($parsedMarket['valid']) {
+                $payload['market_price'] = $parsedMarket['value'];
+            } else {
+                $notices[] = [
+                    'type'    => 'error',
+                    'message' => __('مقدار واردشده برای «قیمت بازار» معتبر نیست (فقط عدد غیرمنفی مجاز است) و ذخیره نشد.', 'yktmvm-core'),
+                ];
+            }
+        }
+
         $this->carMeta->save($postId, $payload);
+
+        // Invalidate discovered custom-attribute cache when product edits save.
+        delete_transient(CatalogService::CUSTOM_ATTR_CACHE_KEY);
+
+        // Report native price integrity error without silently mutating the editor's selected status.
+        $priceIntegrity = $this->carMeta->evaluateNativePriceIntegrity($postId);
+        if ($priceIntegrity['has_integrity_error']) {
+            $notices[] = [
+                'type'    => 'warning',
+                'message' => $priceIntegrity['integrity_error_message'],
+            ];
+        }
+
+        if (! empty($notices)) {
+            $userId = get_current_user_id();
+            if ($userId > 0) {
+                set_transient(self::NOTICE_PREFIX . $userId . '_' . $postId, $notices, 60);
+            }
+        }
     }
 }

@@ -24,6 +24,21 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+// Phase 03 FOWNIX Brand Archive: apply exclusively to `product_brand` term slug `fownix`.
+if (function_exists('is_tax') && is_tax('product_brand', 'fownix')) {
+    $fownixQueriedTerm = get_queried_object();
+    if (
+        $fownixQueriedTerm instanceof \WP_Term
+        && $fownixQueriedTerm->taxonomy === 'product_brand'
+        && $fownixQueriedTerm->slug === 'fownix'
+    ) {
+        get_template_part('template-parts/brand/fownix-archive', null, [
+            'term' => $fownixQueriedTerm,
+        ]);
+        return;
+    }
+}
+
 get_header();
 
 $core = yktmvm_core_adapter();
@@ -247,15 +262,17 @@ get_template_part('template-parts/catalog/catalog-filters', null, [
             <?php
             $paginationArgs = $core->getCatalogPaginationQueryArgs();
             the_posts_pagination([
-                'mid_size'  => 2,
-                'prev_text' => __('صفحه قبل', 'yktmvm'),
-                'next_text' => __('صفحه بعد', 'yktmvm'),
-                'class'     => 'yktmvm-pagination',
-                'add_args'  => ! empty($paginationArgs) ? $paginationArgs : false,
+                'mid_size'           => 2,
+                'prev_text'          => __('صفحه قبل', 'yktmvm'),
+                'next_text'          => __('صفحه بعد', 'yktmvm'),
+                'screen_reader_text' => __('صفحه‌بندی کاتالوگ خودروها', 'yktmvm'),
+                'aria_label'         => __('صفحه‌بندی کاتالوگ خودروها', 'yktmvm'),
+                'class'              => 'yktmvm-pagination',
+                'add_args'           => ! empty($paginationArgs) ? $paginationArgs : false,
             ]);
             ?>
         <?php else : ?>
-            <div class="yktmvm-empty-box yktmvm-catalog-empty">
+            <div class="yktmvm-empty-box yktmvm-catalog-empty" role="status">
                 <h3 class="yktmvm-empty-box__title">
                     <?php
                     if ($hasActiveGetFilters) {

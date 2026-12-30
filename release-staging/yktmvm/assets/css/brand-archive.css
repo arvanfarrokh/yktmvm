@@ -1,0 +1,662 @@
+/**
+ * FOWNIX 501 — Scoped FOWNIX Brand Archive Stylesheet (`assets/css/brand-archive.css`).
+ *
+ * Conditionally enqueued exclusively on `product_brand` taxonomy term slug `fownix`
+ * via `Yktmvm\Core\AssetManager::isFownixBrandArchiveContext()`.
+ *
+ * Built strictly on authoritative Light Premium tokens from `assets/css/tokens.css`,
+ * RTL-first layout rules, WCAG AA contrast, keyboard `:focus-visible` states, and
+ * reduced-motion safeguards.
+ */
+
+/* ==========================================================================
+   Section 01 — Brand Hero / Introduction
+   ========================================================================== */
+.yktmvm-fownix-hero {
+    padding-block: clamp(2rem, 4.2vw, 3.5rem);
+    background-color: var(--yktmvm-white);
+    border-bottom: 1px solid var(--yktmvm-border);
+}
+
+.yktmvm-fownix-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+    margin-top: var(--yktmvm-space-4);
+}
+
+.yktmvm-fownix-hero__grid--single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 780px;
+}
+
+.yktmvm-fownix-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--yktmvm-space-3);
+}
+
+.yktmvm-fownix-hero__eyebrow {
+    margin: 0;
+}
+
+.yktmvm-fownix-hero__title {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+    line-height: 1.3;
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-fownix-hero__intro {
+    max-width: 64ch;
+    color: var(--yktmvm-ink-muted-strong);
+    font-size: var(--yktmvm-text-md);
+    line-height: 1.85;
+}
+
+.yktmvm-fownix-hero__intro p:last-child {
+    margin-bottom: 0;
+}
+
+.yktmvm-fownix-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--yktmvm-space-3);
+    margin-top: var(--yktmvm-space-2);
+}
+
+.yktmvm-fownix-hero__media {
+    margin: 0;
+    border-radius: var(--yktmvm-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--yktmvm-border);
+    background-color: var(--yktmvm-surface-soft);
+    box-shadow: var(--yktmvm-shadow-md);
+    aspect-ratio: 16 / 10;
+}
+
+.yktmvm-fownix-hero__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ==========================================================================
+   Shared Section Header
+   ========================================================================== */
+.yktmvm-fownix-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--yktmvm-space-3);
+    margin-bottom: var(--yktmvm-space-6);
+}
+
+.yktmvm-fownix-section-head__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.yktmvm-fownix-section-head__title {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-fownix-catalog__count {
+    margin: 0;
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 500;
+    color: var(--yktmvm-ink-muted-strong);
+    font-variant-numeric: tabular-nums;
+}
+
+.yktmvm-fownix-catalog__notices {
+    margin-bottom: var(--yktmvm-space-4);
+}
+
+/* ==========================================================================
+   Section 02 — Vehicle Catalog Grid & Dedicated FOWNIX Vehicle Card
+   ========================================================================== */
+.yktmvm-fownix-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--yktmvm-space-5);
+}
+
+.yktmvm-fownix-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--yktmvm-white);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-md);
+    box-shadow: var(--yktmvm-shadow-xs);
+    overflow: hidden;
+    transition:
+        border-color var(--yktmvm-duration) var(--yktmvm-ease),
+        box-shadow var(--yktmvm-duration) var(--yktmvm-ease),
+        transform var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-fownix-card:hover {
+    border-color: var(--yktmvm-border-strong);
+    box-shadow: var(--yktmvm-shadow-md);
+    transform: translateY(-2px);
+}
+
+.yktmvm-fownix-card--discontinued {
+    background-color: var(--yktmvm-white);
+}
+
+.yktmvm-fownix-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    background-color: var(--yktmvm-surface-soft);
+    border-bottom: 1px solid var(--yktmvm-border);
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.yktmvm-fownix-card__media:focus-visible {
+    outline: 2px solid var(--yktmvm-primary);
+    outline-offset: -2px;
+}
+
+.yktmvm-fownix-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-fownix-card:hover .yktmvm-fownix-card__img {
+    transform: scale(1.025);
+}
+
+.yktmvm-fownix-card__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--yktmvm-space-2);
+    width: 100%;
+    height: 100%;
+    padding: var(--yktmvm-space-4);
+    color: var(--yktmvm-ink-muted);
+    font-size: var(--yktmvm-text-sm);
+    text-align: center;
+}
+
+.yktmvm-fownix-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: var(--yktmvm-space-3);
+    padding: var(--yktmvm-space-5);
+}
+
+/* Independent Availability Status Badge (icon + label, WCAG AA contrast) */
+.yktmvm-fownix-card__status-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.yktmvm-fownix-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--yktmvm-radius-xs);
+    border: 1px solid transparent;
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.yktmvm-fownix-status__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.yktmvm-fownix-status--available {
+    color: var(--yktmvm-success);
+    background-color: var(--yktmvm-success-bg);
+    border-color: rgba(15, 118, 74, 0.2);
+}
+
+.yktmvm-fownix-status--discontinued {
+    color: var(--yktmvm-ink-muted-strong);
+    background-color: var(--yktmvm-surface-soft);
+    border-color: var(--yktmvm-border);
+}
+
+.yktmvm-fownix-status--unknown {
+    color: var(--yktmvm-warning);
+    background-color: var(--yktmvm-warning-bg);
+    border-color: rgba(161, 98, 7, 0.22);
+}
+
+/* Vehicle Title & Reliable Secondary Name */
+.yktmvm-fownix-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.yktmvm-fownix-card__title {
+    margin: 0;
+    font-size: var(--yktmvm-text-lg);
+    line-height: 1.4;
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-fownix-card__title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-fownix-card__title a:hover,
+.yktmvm-fownix-card__title a:focus-visible {
+    color: var(--yktmvm-primary);
+}
+
+.yktmvm-fownix-card__subtitle {
+    margin: 0;
+    font-size: var(--yktmvm-text-xs);
+    font-weight: 500;
+    color: var(--yktmvm-ink-muted);
+    line-height: 1.5;
+}
+
+/* Dynamic Configured Technical Specifications */
+.yktmvm-fownix-card__specs {
+    margin: 0;
+    padding: var(--yktmvm-space-3) 0;
+    border-top: 1px solid var(--yktmvm-border);
+    border-bottom: 1px solid var(--yktmvm-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.yktmvm-fownix-card__spec-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--yktmvm-space-3);
+    font-size: var(--yktmvm-text-xs);
+    line-height: 1.55;
+}
+
+.yktmvm-fownix-card__spec-term {
+    margin: 0;
+    color: var(--yktmvm-ink-muted);
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.yktmvm-fownix-card__spec-val {
+    margin: 0;
+    color: var(--yktmvm-navy);
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+/* Independent Official Dealer Price Area */
+.yktmvm-fownix-card__price-box {
+    margin-top: auto;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--yktmvm-radius-sm);
+    border: 1px solid var(--yktmvm-border);
+    background-color: var(--yktmvm-surface-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.yktmvm-fownix-card__price-box--valid {
+    background-color: var(--yktmvm-primary-soft);
+    border-color: rgba(15, 108, 189, 0.18);
+}
+
+.yktmvm-fownix-card__price-box--not-updated,
+.yktmvm-fownix-card__price-box--integrity {
+    background-color: var(--yktmvm-warning-bg);
+    border-color: rgba(161, 98, 7, 0.18);
+}
+
+.yktmvm-fownix-card__price-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--yktmvm-ink-muted-strong);
+}
+
+.yktmvm-fownix-card__price-value {
+    margin: 0;
+    font-size: var(--yktmvm-text-md);
+    font-weight: 700;
+    color: var(--yktmvm-navy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+.yktmvm-fownix-card__price-box--valid .yktmvm-fownix-card__price-value {
+    color: var(--yktmvm-primary);
+}
+
+.yktmvm-fownix-card__price-box--not-announced .yktmvm-fownix-card__price-value {
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 600;
+    color: var(--yktmvm-ink-muted-strong);
+}
+
+.yktmvm-fownix-card__price-box--not-updated .yktmvm-fownix-card__price-value,
+.yktmvm-fownix-card__price-box--integrity .yktmvm-fownix-card__price-value {
+    font-size: var(--yktmvm-text-sm);
+    font-weight: 600;
+    color: var(--yktmvm-warning);
+}
+
+/* Card Footer Actions (Dual vs Single Full-Width for Discontinued Vehicles) */
+.yktmvm-fownix-card__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--yktmvm-space-2);
+    padding-top: var(--yktmvm-space-1);
+}
+
+.yktmvm-fownix-card__actions--single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.yktmvm-fownix-card__cta-request,
+.yktmvm-fownix-card__cta-view {
+    width: 100%;
+    justify-content: center;
+}
+
+.yktmvm-fownix-empty__actions {
+    margin-top: var(--yktmvm-space-4);
+    display: flex;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   Section 03 — Sales Conditions
+   ========================================================================== */
+.yktmvm-fownix-sales__card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--yktmvm-space-5);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background-color: var(--yktmvm-surface-soft);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-lg);
+}
+
+.yktmvm-fownix-sales__body {
+    max-width: 62ch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.yktmvm-fownix-sales__title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-fownix-sales__desc {
+    margin: 0;
+    font-size: var(--yktmvm-text-sm);
+    color: var(--yktmvm-ink-muted-strong);
+    line-height: 1.8;
+}
+
+.yktmvm-fownix-sales__action {
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Section 04 — Verified Dealership Advantages (Rendered only when populated)
+   ========================================================================== */
+.yktmvm-fownix-advantages__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--yktmvm-space-5);
+}
+
+.yktmvm-fownix-adv-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--yktmvm-space-2);
+    padding: var(--yktmvm-space-5);
+    background-color: var(--yktmvm-white);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-md);
+    box-shadow: var(--yktmvm-shadow-xs);
+}
+
+.yktmvm-fownix-adv-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: var(--yktmvm-space-1);
+    border-radius: var(--yktmvm-radius-sm);
+    background-color: var(--yktmvm-primary-soft);
+    color: var(--yktmvm-primary);
+}
+
+.yktmvm-fownix-adv-card__title {
+    margin: 0;
+    font-size: var(--yktmvm-text-md);
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-fownix-adv-card__desc {
+    margin: 0;
+    font-size: var(--yktmvm-text-sm);
+    color: var(--yktmvm-ink-muted-strong);
+    line-height: 1.8;
+}
+
+/* ==========================================================================
+   Section 05 — Semantic RTL FAQ (`<details>` / `<summary>`)
+   ========================================================================== */
+.yktmvm-fownix-faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--yktmvm-space-3);
+    max-width: 860px;
+}
+
+.yktmvm-fownix-faq__item {
+    background-color: var(--yktmvm-white);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-md);
+    box-shadow: var(--yktmvm-shadow-xs);
+    transition: border-color var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-fownix-faq__item[open] {
+    border-color: var(--yktmvm-border-strong);
+}
+
+.yktmvm-fownix-faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--yktmvm-space-4);
+    padding: 1.05rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--yktmvm-text-md);
+    font-weight: 600;
+    color: var(--yktmvm-navy);
+    line-height: 1.6;
+}
+
+.yktmvm-fownix-faq__question::-webkit-details-marker {
+    display: none;
+}
+
+.yktmvm-fownix-faq__question:focus-visible {
+    outline: 2px solid var(--yktmvm-primary);
+    outline-offset: -2px;
+    border-radius: var(--yktmvm-radius-md);
+}
+
+.yktmvm-fownix-faq__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--yktmvm-ink-muted);
+    transition: transform var(--yktmvm-duration) var(--yktmvm-ease), color var(--yktmvm-duration) var(--yktmvm-ease);
+}
+
+.yktmvm-fownix-faq__item[open] .yktmvm-fownix-faq__chevron {
+    transform: rotate(-90deg);
+    color: var(--yktmvm-primary);
+}
+
+.yktmvm-fownix-faq__answer {
+    padding: 0 1.25rem 1.15rem;
+    border-top: 1px solid var(--yktmvm-surface-soft);
+    padding-top: 0.9rem;
+    font-size: var(--yktmvm-text-sm);
+    color: var(--yktmvm-ink-muted-strong);
+    line-height: 1.85;
+}
+
+.yktmvm-fownix-faq__answer p:last-child {
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Section 06 — Final CTA
+   ========================================================================== */
+.yktmvm-fownix-cta__box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--yktmvm-space-5);
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    background-color: var(--yktmvm-bg);
+    border: 1px solid var(--yktmvm-border);
+    border-radius: var(--yktmvm-radius-lg);
+    box-shadow: var(--yktmvm-shadow-xs);
+}
+
+.yktmvm-fownix-cta__content {
+    max-width: 60ch;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.yktmvm-fownix-cta__title {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-fownix-cta__desc {
+    margin: 0;
+    font-size: var(--yktmvm-text-sm);
+    color: var(--yktmvm-ink-muted-strong);
+    line-height: 1.8;
+}
+
+.yktmvm-fownix-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--yktmvm-space-3);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (1024px / 768px / 560px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .yktmvm-fownix-hero__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .yktmvm-fownix-grid,
+    .yktmvm-fownix-advantages__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .yktmvm-fownix-sales__card,
+    .yktmvm-fownix-cta__box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .yktmvm-fownix-sales__action,
+    .yktmvm-fownix-cta__actions {
+        width: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .yktmvm-fownix-grid,
+    .yktmvm-fownix-advantages__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .yktmvm-fownix-card__body {
+        padding: var(--yktmvm-space-4);
+    }
+
+    .yktmvm-fownix-card__actions {
+        grid-template-columns: 1fr;
+    }
+
+    .yktmvm-fownix-hero__actions .yktmvm-btn,
+    .yktmvm-fownix-cta__actions .yktmvm-btn,
+    .yktmvm-fownix-sales__action .yktmvm-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ==========================================================================
+   Reduced Motion Safeguard
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .yktmvm-fownix-card,
+    .yktmvm-fownix-card__img,
+    .yktmvm-fownix-card__title a,
+    .yktmvm-fownix-faq__item,
+    .yktmvm-fownix-faq__chevron {
+        transition: none;
+    }
+
+    .yktmvm-fownix-card:hover,
+    .yktmvm-fownix-card:hover .yktmvm-fownix-card__img {
+        transform: none;
+    }
+}

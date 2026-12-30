@@ -79,12 +79,15 @@ final class AdminPage
             : [];
 
         $tabCheckboxes = [
-            'homepage'   => ['homepage' => ['show_quick_nav', 'show_featured', 'show_intro', 'show_opportunities', 'show_testimonials', 'show_articles', 'show_showroom', 'show_contact_band']],
-            'mobile_bar' => [
+            'homepage'      => ['homepage' => ['show_quick_nav', 'show_featured', 'show_intro', 'show_opportunities', 'show_testimonials', 'show_articles', 'show_showroom', 'show_contact_band']],
+            'mobile_bar'    => [
                 'mobile_bar' => ['enabled', 'show_cart_badge'],
                 'search'     => ['enable_overlay'],
             ],
-            'advanced'   => [
+            'brand_archive' => [
+                'brand_archive' => ['specs_enabled'],
+            ],
+            'advanced'      => [
                 'performance' => ['disable_block_styles', 'disable_emojis'],
                 'seo'         => ['enable_native_meta'],
             ],
@@ -99,6 +102,34 @@ final class AdminPage
                     $payload[$group][$k] = ! empty($payload[$group][$k]);
                 }
             }
+        }
+
+        if ($activeTab === 'brand_archive') {
+            if (! isset($payload['brand_archive']) || ! is_array($payload['brand_archive'])) {
+                $payload['brand_archive'] = [];
+            }
+
+            $rawSpecRows = isset($payload['brand_archive']['spec_attributes']) && is_array($payload['brand_archive']['spec_attributes'])
+                ? array_values($payload['brand_archive']['spec_attributes'])
+                : [];
+            $normalizedSpecs = [];
+            foreach ($rawSpecRows as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $normalizedSpecs[] = [
+                    'key'          => isset($row['key']) && is_scalar($row['key']) ? (string) $row['key'] : '',
+                    'enabled'      => ! empty($row['enabled']),
+                    'order'        => isset($row['order']) && is_numeric($row['order']) ? (int) $row['order'] : 0,
+                    'custom_label' => isset($row['custom_label']) && is_scalar($row['custom_label']) ? (string) $row['custom_label'] : '',
+                ];
+            }
+            $payload['brand_archive']['spec_attributes'] = $normalizedSpecs;
+
+            $rawFaqRows = isset($payload['brand_archive']['fownix_faq_items']) && is_array($payload['brand_archive']['fownix_faq_items'])
+                ? array_values($payload['brand_archive']['fownix_faq_items'])
+                : [];
+            $payload['brand_archive']['fownix_faq_items'] = $rawFaqRows;
         }
 
         $this->settings->save($payload, true);
@@ -133,12 +164,13 @@ final class AdminPage
         }
 
         $tabs = [
-            'branding'   => __('هویت بصری و هیرو', 'yktmvm'),
-            'colors'     => __('رنگ‌ها و توکن‌های طراحی', 'yktmvm'),
-            'homepage'   => __('بخش‌های صفحه اصلی', 'yktmvm'),
-            'mobile_bar' => __('نوار موبایل و جستجوی لایه‌ای', 'yktmvm'),
-            'pages'      => __('برگه‌های اختصاصی قالب', 'yktmvm'),
-            'advanced'   => __('گوتنبرگ انتخابی، عملکرد و سئو', 'yktmvm'),
+            'branding'      => __('هویت بصری و هیرو', 'yktmvm'),
+            'colors'        => __('رنگ‌ها و توکن‌های طراحی', 'yktmvm'),
+            'homepage'      => __('بخش‌های صفحه اصلی', 'yktmvm'),
+            'mobile_bar'    => __('نوار موبایل و جستجوی لایه‌ای', 'yktmvm'),
+            'brand_archive' => __('آرشیو برند فونیکس', 'yktmvm'),
+            'pages'         => __('برگه‌های اختصاصی قالب', 'yktmvm'),
+            'advanced'      => __('گوتنبرگ انتخابی، عملکرد و سئو', 'yktmvm'),
         ];
 
         $activeTab = isset($_GET['tab']) ? sanitize_key(wp_unslash((string) $_GET['tab'])) : 'branding';
@@ -147,7 +179,7 @@ final class AdminPage
         }
 
         $opts  = $this->settings->all();
-        $pages = get_pages(['sort_column' => 'post_title']);
+        $pages = get_pages(['sort_column' => 'post_title', 'post_status' => 'publish']);
         ?>
         <div class="wrap">
             <h1><?php esc_html_e('تنظیمات ظاهری قالب فونیکس ۵۰۱ (yktmvm)', 'yktmvm'); ?></h1>
@@ -253,11 +285,72 @@ final class AdminPage
             $this->checkboxRow('mobile_bar', 'enabled', __('فعال‌سازی نوار ناوبری پایین موبایل', 'yktmvm'), (bool) $m['enabled']);
             $this->checkboxRow('mobile_bar', 'show_cart_badge', __('نمایش شمارنده زنده اقلام سبد درخواست در نوار موبایل', 'yktmvm'), (bool) $m['show_cart_badge']);
             $this->checkboxRow('search', 'enable_overlay', __('فعال‌سازی رابط لایه‌ای جستجوی زنده (Search Overlay) در هدر و موبایل', 'yktmvm'), (bool) $s['enable_overlay']);
+        } elseif ($tab === 'brand_archive') {
+            $ba = $opts['brand_archive'];
+            $p  = $opts['pages'];
+
+            $this->pageSelectRow(
+                'pages',
+                'sales_conditions_id',
+                __('برگه شرایط فروش (بخش شرایط فروش آرشیو فونیکس)', 'yktmvm'),
+                (int) $p['sales_conditions_id'],
+                $pages,
+                __('— انتخاب نشده (بخش شرایط فروش مخفی می‌ماند) —', 'yktmvm'),
+                __('برگه منتشرشده شرایط فروش را انتخاب کنید. در صورت انتخاب نشدن یا حذف/پیش‌نویس شدن این برگه، بخش شرایط فروش نمایش داده نمی‌شود و هیچ لینک جایگزین فرضی استفاده نخواهد شد.', 'yktmvm')
+            );
+
+            $this->checkboxRow(
+                'brand_archive',
+                'specs_enabled',
+                __('فعال‌سازی نمایش مشخصات فنی روی کارت خودروهای آرشیو فونیکس', 'yktmvm'),
+                (bool) $ba['specs_enabled']
+            );
+            $this->numberRow(
+                'brand_archive',
+                'max_card_specs',
+                __('حداکثر تعداد مشخصات فنی قابل نمایش روی هر کارت', 'yktmvm'),
+                (int) $ba['max_card_specs'],
+                1,
+                6
+            );
+
+            $this->renderBrandArchiveSpecsRow(
+                is_array($ba['spec_attributes']) ? $ba['spec_attributes'] : []
+            );
+
+            $this->textRow(
+                'brand_archive',
+                'fownix_hero_image_url',
+                __('نشانی تصویر جایگزین بخش معرفی فونیکس (اختیاری)', 'yktmvm'),
+                (string) $ba['fownix_hero_image_url'],
+                true,
+                __('صرفاً به‌عنوان مقدار جایگزین در نبود تصویر شاخص برند استفاده می‌شود. به‌صورت پیش‌فرض خالی است.', 'yktmvm')
+            );
+            $this->textareaRow(
+                'brand_archive',
+                'fownix_hero_intro',
+                __('متن جایگزین معرفی برند فونیکس (اختیاری)', 'yktmvm'),
+                (string) $ba['fownix_hero_intro'],
+                __('در صورت خالی بودن، توضیح ثبت‌شده روی ترم برند استفاده می‌شود و متن فرضی تولید نخواهد شد.', 'yktmvm')
+            );
+
+            $this->renderBrandArchiveFaqRow(
+                is_array($ba['fownix_faq_items']) ? $ba['fownix_faq_items'] : []
+            );
         } elseif ($tab === 'pages') {
             $p = $opts['pages'];
             $this->pageSelectRow('pages', 'services_id', __('برگه خدمات نمایندگی', 'yktmvm'), (int) $p['services_id'], $pages);
             $this->pageSelectRow('pages', 'about_id', __('برگه درباره نمایندگی', 'yktmvm'), (int) $p['about_id'], $pages);
             $this->pageSelectRow('pages', 'contact_id', __('برگه تماس با ما', 'yktmvm'), (int) $p['contact_id'], $pages);
+            $this->pageSelectRow(
+                'pages',
+                'sales_conditions_id',
+                __('برگه شرایط فروش (آرشیو فونیکس)', 'yktmvm'),
+                (int) $p['sales_conditions_id'],
+                $pages,
+                __('— انتخاب نشده (بخش شرایط فروش مخفی می‌ماند) —', 'yktmvm'),
+                __('صرفاً برگه‌های منتشرشده معتبر هستند. در صورت خالی بودن یا عدم انتشار، بخش شرایط فروش در آرشیو فونیکس مخفی خواهد ماند.', 'yktmvm')
+            );
         } elseif ($tab === 'advanced') {
             $pf  = $opts['performance'];
             $seo = $opts['seo'];
@@ -271,6 +364,132 @@ final class AdminPage
             $this->checkboxRow('seo', 'enable_native_meta', __('تولید متاتگ‌ها و Schema AutoDealer (در نبود افزونه سئو)', 'yktmvm'), (bool) $seo['enable_native_meta']);
             $this->textareaRow('seo', 'home_description', __('توضیحات متا (Meta Description) صفحه اصلی', 'yktmvm'), (string) $seo['home_description']);
         }
+    }
+
+    /**
+     * Renders dynamic WooCommerce attribute visibility and ordering rows (global `pa_*` + discovered custom).
+     *
+     * @param array<int, array{key: string, enabled: bool, order: int, custom_label: string}> $savedSpecs
+     */
+    private function renderBrandArchiveSpecsRow(array $savedSpecs): void
+    {
+        $available = $this->core->getAvailableSpecificationAttributes(true);
+
+        $rows     = [];
+        $seenKeys = [];
+        $nextOrd  = 10;
+
+        // Preserve saved attributes first (in saved display order) so previously configured keys are never dropped.
+        $availByKey = [];
+        foreach ($available as $attr) {
+            $availByKey[$attr['key']] = $attr;
+        }
+
+        foreach ($savedSpecs as $item) {
+            $key = (string) $item['key'];
+            if ($key === '' || isset($seenKeys[$key])) {
+                continue;
+            }
+            $seenKeys[$key] = true;
+            $meta           = $availByKey[$key] ?? null;
+            $rows[]         = [
+                'key'          => $key,
+                'label'        => is_array($meta) ? (string) $meta['label'] : $key,
+                'source'       => is_array($meta) ? (string) $meta['source'] : (str_starts_with($key, 'custom:') ? 'custom' : 'global'),
+                'enabled'      => ! empty($item['enabled']),
+                'order'        => (int) $item['order'],
+                'custom_label' => (string) $item['custom_label'],
+            ];
+            $nextOrd = max($nextOrd, (int) $item['order'] + 10);
+        }
+
+        // Append newly discovered WooCommerce global/custom attributes that are not yet saved.
+        foreach ($available as $attr) {
+            $key = $attr['key'];
+            if (isset($seenKeys[$key])) {
+                continue;
+            }
+            $seenKeys[$key] = true;
+            $rows[]         = [
+                'key'          => $key,
+                'label'        => $attr['label'],
+                'source'       => $attr['source'],
+                'enabled'      => false,
+                'order'        => $nextOrd,
+                'custom_label' => '',
+            ];
+            $nextOrd += 10;
+        }
+
+        echo '<tr><th>' . esc_html__('انتخاب و ترتیب نمایش ویژگی‌های فنی ووکامرس', 'yktmvm') . '</th><td>';
+
+        if (empty($rows)) {
+            echo '<p class="description">';
+            if (! $this->core->isCoreActive()) {
+                esc_html_e('برای شناسایی خودکار ویژگی‌های فنی ووکامرس، افزونه هسته (yktmvm-core) باید فعال باشد.', 'yktmvm');
+            } else {
+                esc_html_e('هیچ ویژگی سراسری یا اختصاصی ثبت‌شده‌ای در محصولات ووکامرس یافت نشد. پس از تعریف ویژگی‌ها در ووکامرس، این فهرست به‌صورت خودکار به‌روزرسانی می‌شود.', 'yktmvm');
+            }
+            echo '</p></td></tr>';
+            return;
+        }
+
+        echo '<table class="widefat striped">';
+        echo '<thead><tr>';
+        echo '<th scope="col">' . esc_html__('نمایش', 'yktmvm') . '</th>';
+        echo '<th scope="col">' . esc_html__('ویژگی ووکامرس', 'yktmvm') . '</th>';
+        echo '<th scope="col">' . esc_html__('نوع ویژگی', 'yktmvm') . '</th>';
+        echo '<th scope="col">' . esc_html__('ترتیب نمایش', 'yktmvm') . '</th>';
+        echo '<th scope="col">' . esc_html__('برچسب کوتاه اختیاری', 'yktmvm') . '</th>';
+        echo '</tr></thead><tbody>';
+
+        foreach ($rows as $idx => $row) {
+            $prefix      = 'yktmvm_settings[brand_archive][spec_attributes][' . (int) $idx . ']';
+            $sourceLabel = $row['source'] === 'custom'
+                ? __('اختصاصی محصول', 'yktmvm')
+                : __('سراسری ووکامرس', 'yktmvm');
+
+            echo '<tr>';
+            echo '<td>';
+            echo '<input type="hidden" name="' . esc_attr($prefix . '[key]') . '" value="' . esc_attr($row['key']) . '" />';
+            echo '<input type="checkbox" name="' . esc_attr($prefix . '[enabled]') . '" value="1" ' . checked($row['enabled'], true, false) . ' />';
+            echo '</td>';
+            echo '<td><strong>' . esc_html($row['label']) . '</strong><br /><code>' . esc_html($row['key']) . '</code></td>';
+            echo '<td>' . esc_html($sourceLabel) . '</td>';
+            echo '<td><input type="number" name="' . esc_attr($prefix . '[order]') . '" value="' . esc_attr((string) $row['order']) . '" min="0" max="999" class="small-text" /></td>';
+            echo '<td><input type="text" name="' . esc_attr($prefix . '[custom_label]') . '" value="' . esc_attr($row['custom_label']) . '" class="regular-text" placeholder="' . esc_attr($row['label']) . '" /></td>';
+            echo '</tr>';
+        }
+
+        echo '</tbody></table>';
+        echo '<p class="description">' . esc_html__('ویژگی‌های فعال‌شده بر اساس عدد «ترتیب نمایش» (از کم به زیاد) مرتب می‌شوند. ویژگی‌های بدون مقدار در هر خودرو به‌طور خودکار نادیده گرفته می‌شوند.', 'yktmvm') . '</p>';
+        echo '</td></tr>';
+    }
+
+    /**
+     * Renders owner-configurable FAQ entries (strictly empty by default — zero fabricated entries).
+     *
+     * @param array<int, array{question: string, answer: string}> $faqItems
+     */
+    private function renderBrandArchiveFaqRow(array $faqItems): void
+    {
+        $rows = $faqItems;
+        // Provide two blank slots so administrators can add verified Q&A entries without custom JS.
+        $rows[] = ['question' => '', 'answer' => ''];
+        $rows[] = ['question' => '', 'answer' => ''];
+
+        echo '<tr><th>' . esc_html__('پرسش‌های متداول تاییدشده آرشیو فونیکس', 'yktmvm') . '</th><td>';
+        foreach ($rows as $idx => $item) {
+            $prefix = 'yktmvm_settings[brand_archive][fownix_faq_items][' . (int) $idx . ']';
+            echo '<fieldset class="card">';
+            echo '<p><label><strong>' . esc_html(sprintf(__('پرسش %d', 'yktmvm'), $idx + 1)) . '</strong><br />';
+            echo '<input type="text" name="' . esc_attr($prefix . '[question]') . '" value="' . esc_attr((string) $item['question']) . '" class="large-text" /></label></p>';
+            echo '<p><label><strong>' . esc_html__('پاسخ تاییدشده', 'yktmvm') . '</strong><br />';
+            echo '<textarea name="' . esc_attr($prefix . '[answer]') . '" rows="2" class="large-text">' . esc_textarea((string) $item['answer']) . '</textarea></label></p>';
+            echo '</fieldset>';
+        }
+        echo '<p class="description">' . esc_html__('صرفاً پرسش‌ها و پاسخ‌های تاییدشده توسط مالک پروژه را وارد کنید. ردیف‌های خالی به‌طور خودکار نادیده گرفته می‌شوند و در صورت خالی بودن فهرست، بخش پرسش‌های متداول بدون محتوای ساختگی مخفی می‌ماند.', 'yktmvm') . '</p>';
+        echo '</td></tr>';
     }
 
     private function textRow(string $group, string $key, string $label, string $value, bool $large = false, string $desc = ''): void
@@ -324,15 +543,28 @@ final class AdminPage
     /**
      * @param array<int, \WP_Post> $pages
      */
-    private function pageSelectRow(string $group, string $key, string $label, int $selectedId, array $pages): void
-    {
-        $id = 'yktmvm_' . $group . '_' . $key;
+    private function pageSelectRow(
+        string $group,
+        string $key,
+        string $label,
+        int $selectedId,
+        array $pages,
+        string $emptyLabel = '',
+        string $desc = ''
+    ): void {
+        $id           = 'yktmvm_' . $group . '_' . $key;
+        $defaultLabel = $emptyLabel !== '' ? $emptyLabel : __('— انتخاب خودکار بر اساس قالب برگه —', 'yktmvm');
+
         echo '<tr><th><label for="' . esc_attr($id) . '">' . esc_html($label) . '</label></th><td>';
         echo '<select id="' . esc_attr($id) . '" name="yktmvm_settings[' . esc_attr($group) . '][' . esc_attr($key) . ']">';
-        echo '<option value="0">' . esc_html__('— انتخاب خودکار بر اساس قالب برگه —', 'yktmvm') . '</option>';
+        echo '<option value="0">' . esc_html($defaultLabel) . '</option>';
         foreach ($pages as $page) {
             echo '<option value="' . esc_attr((string) $page->ID) . '" ' . selected($selectedId, $page->ID, false) . '>' . esc_html($page->post_title) . '</option>';
         }
-        echo '</select></td></tr>';
+        echo '</select>';
+        if ($desc !== '') {
+            echo '<p class="description">' . esc_html($desc) . '</p>';
+        }
+        echo '</td></tr>';
     }
 }

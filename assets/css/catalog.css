@@ -464,6 +464,16 @@
     font-variant-numeric: tabular-nums;
 }
 
+.yktmvm-catalog-list-head .yktmvm-archive-ordering select {
+    min-height: 44px;
+    color: var(--yktmvm-navy);
+}
+
+.yktmvm-catalog-list-head .yktmvm-archive-ordering select:focus-visible {
+    border-color: var(--yktmvm-primary);
+    box-shadow: 0 0 0 3px var(--yktmvm-primary-ring);
+}
+
 .yktmvm-catalog-empty__actions {
     margin-top: var(--yktmvm-space-4);
     display: flex;

@@ -109,6 +109,53 @@ final class SettingsRepository
     }
 
     /**
+     * Resolves the permalink of the configured Sales Conditions page strictly when it references
+     * an existing, published WordPress `page`. Returns `''` when unset, deleted, or unpublished.
+     *
+     * Never falls back to `/cars/`, a guessed URL, or the unified request checkout page.
+     */
+    public function getSalesConditionsPageUrl(): string
+    {
+        $pageId = (int) $this->get('pages.sales_conditions_id', 0);
+        if ($pageId <= 0) {
+            return '';
+        }
+
+        if (get_post_type($pageId) !== 'page' || get_post_status($pageId) !== 'publish') {
+            return '';
+        }
+
+        $link = get_permalink($pageId);
+        return (is_string($link) && $link !== '') ? $link : '';
+    }
+
+    /**
+     * Returns enabled technical specification display rules for the FOWNIX brand archive
+     * in admin-configured display order, bounded by `brand_archive.max_card_specs`.
+     *
+     * @return array<int, array{key: string, enabled: bool, order: int, custom_label: string}>
+     */
+    public function getConfiguredBrandArchiveSpecs(): array
+    {
+        if (! (bool) $this->get('brand_archive.specs_enabled', true)) {
+            return [];
+        }
+
+        $raw = $this->get('brand_archive.spec_attributes', []);
+        if (! is_array($raw) || empty($raw)) {
+            return [];
+        }
+
+        $enabled = array_values(array_filter(
+            $raw,
+            static fn (mixed $item): bool => is_array($item) && ! empty($item['enabled']) && ! empty($item['key'])
+        ));
+
+        $max = max(1, min(6, (int) $this->get('brand_archive.max_card_specs', 4)));
+        return array_slice($enabled, 0, $max);
+    }
+
+    /**
      * @param array<string, mixed> $base
      * @param array<string, mixed> $override
      * @return array<string, mixed>

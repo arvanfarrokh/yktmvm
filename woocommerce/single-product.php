@@ -99,6 +99,13 @@ while (have_posts()) :
                             </p>
                         <?php endif; ?>
 
+                        <?php
+                        ComponentRenderer::render('market-price', [
+                            'product'    => $product,
+                            'product_id' => $productId,
+                        ]);
+                        ?>
+
                         <?php if ($product->get_short_description() !== '') : ?>
                             <div class="yktmvm-pdp__excerpt yktmvm-prose">
                                 <?php echo wp_kses_post(apply_filters('woocommerce_short_description', $product->get_short_description())); ?>

@@ -78,7 +78,9 @@ final class AssetManager
         wp_enqueue_style('yktmvm-pages', YKTMVM_URI . '/assets/css/pages.css', ['yktmvm-components'], YKTMVM_VERSION);
 
         // Conditional module stylesheets
-        if ($this->isCatalogContext()) {
+        if ($this->isFownixBrandArchiveContext()) {
+            wp_enqueue_style('yktmvm-brand-archive', YKTMVM_URI . '/assets/css/brand-archive.css', ['yktmvm-components'], YKTMVM_VERSION);
+        } elseif ($this->isCatalogContext()) {
             wp_enqueue_style('yktmvm-catalog', YKTMVM_URI . '/assets/css/catalog.css', ['yktmvm-components'], YKTMVM_VERSION);
         }
 
@@ -230,6 +232,17 @@ final class AssetManager
             return true;
         }
         return false;
+    }
+
+    private function isFownixBrandArchiveContext(): bool
+    {
+        if (! function_exists('is_tax') || ! is_tax('product_brand', 'fownix')) {
+            return false;
+        }
+        $queried = get_queried_object();
+        return $queried instanceof \WP_Term
+            && $queried->taxonomy === 'product_brand'
+            && $queried->slug === 'fownix';
     }
 
     private function isCatalogContext(): bool

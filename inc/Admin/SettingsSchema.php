@@ -23,7 +23,7 @@ if (! defined('ABSPATH')) {
 
 final class SettingsSchema
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     /**
      * @return array<string, mixed>
@@ -71,9 +71,18 @@ final class SettingsSchema
                 'show_cart_badge' => true,
             ],
             'pages'           => [
-                'services_id' => 0,
-                'about_id'    => 0,
-                'contact_id'  => 0,
+                'services_id'         => 0,
+                'about_id'            => 0,
+                'contact_id'          => 0,
+                'sales_conditions_id' => 0,
+            ],
+            'brand_archive'   => [
+                'specs_enabled'         => true,
+                'max_card_specs'        => 4,
+                'spec_attributes'       => [],
+                'fownix_hero_image_url' => '',
+                'fownix_hero_intro'     => '',
+                'fownix_faq_items'      => [],
             ],
             'performance'     => [
                 'disable_block_styles' => true,
@@ -140,9 +149,23 @@ final class SettingsSchema
 
         // Theme Marketing Pages
         $p = is_array($raw['pages'] ?? null) ? $raw['pages'] : [];
-        $out['pages']['services_id'] = max(0, (int) ($p['services_id'] ?? 0));
-        $out['pages']['about_id']    = max(0, (int) ($p['about_id'] ?? 0));
-        $out['pages']['contact_id']  = max(0, (int) ($p['contact_id'] ?? 0));
+        $out['pages']['services_id']         = max(0, (int) ($p['services_id'] ?? 0));
+        $out['pages']['about_id']            = max(0, (int) ($p['about_id'] ?? 0));
+        $out['pages']['contact_id']          = max(0, (int) ($p['contact_id'] ?? 0));
+        $out['pages']['sales_conditions_id'] = self::sanitizePublishedPageId($p['sales_conditions_id'] ?? 0);
+
+        // FOWNIX Brand Archive Presentation Configuration
+        $ba = is_array($raw['brand_archive'] ?? null) ? $raw['brand_archive'] : [];
+        $out['brand_archive']['specs_enabled']         = ! empty($ba['specs_enabled']);
+        $out['brand_archive']['max_card_specs']        = self::clampInt($ba['max_card_specs'] ?? 4, 1, 6, 4);
+        $out['brand_archive']['spec_attributes']       = self::sanitizeSpecAttributes($ba['spec_attributes'] ?? []);
+        $out['brand_archive']['fownix_hero_image_url'] = isset($ba['fownix_hero_image_url'])
+            ? CoreAdapter::sanitizeSafeUrl((string) $ba['fownix_hero_image_url'])
+            : '';
+        $out['brand_archive']['fownix_hero_intro']     = isset($ba['fownix_hero_intro'])
+            ? sanitize_textarea_field((string) $ba['fownix_hero_intro'])
+            : '';
+        $out['brand_archive']['fownix_faq_items']      = self::sanitizeFaqItems($ba['fownix_faq_items'] ?? []);
 
         // Selective Gutenberg & Presentation Performance / SEO
         $pf = is_array($raw['performance'] ?? null) ? $raw['performance'] : [];
@@ -154,6 +177,152 @@ final class SettingsSchema
         $out['seo']['home_description']   = sanitize_textarea_field((string) ($seo['home_description'] ?? $def['seo']['home_description']));
 
         return $out;
+    }
+
+    /**
+     * Validates a WooCommerce specification attribute key (`pa_*` global or `custom:*` per-product).
+     * Supports ASCII and percent-encoded Persian UTF-8 slugs produced by WordPress `sanitize_title()`.
+     */
+    public static function sanitizeAttributeKey(mixed $raw): string
+    {
+        if (! is_scalar($raw)) {
+            return '';
+        }
+
+        $clean = strtolower(trim((string) $raw));
+        if ($clean === '' || strlen($clean) > 190) {
+            return '';
+        }
+
+        if (preg_match('/^(?:pa_|custom:)[a-z0-9_%-]+$/', $clean) !== 1) {
+            return '';
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Validates that a selected page ID references an existing published WordPress `page`.
+     * Returns `0` for invalid, deleted, trashed, or unpublished page IDs.
+     */
+    private static function sanitizePublishedPageId(mixed $raw): int
+    {
+        if (! is_scalar($raw) || ! is_numeric($raw)) {
+            return 0;
+        }
+
+        $pageId = (int) $raw;
+        if ($pageId <= 0) {
+            return 0;
+        }
+
+        if (function_exists('get_post_type') && function_exists('get_post_status')) {
+            if (get_post_type($pageId) !== 'page' || get_post_status($pageId) !== 'publish') {
+                return 0;
+            }
+        }
+
+        return $pageId;
+    }
+
+    /**
+     * Sanitizes, deduplicates, and sorts dynamic specification visibility/order configuration rows.
+     *
+     * @param mixed $raw
+     * @return array<int, array{key: string, enabled: bool, order: int, custom_label: string}>
+     */
+    private static function sanitizeSpecAttributes(mixed $raw): array
+    {
+        if (! is_array($raw) || empty($raw)) {
+            return [];
+        }
+
+        $indexed = [];
+        $seen    = [];
+        $seq     = 0;
+
+        foreach ($raw as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $key = self::sanitizeAttributeKey($row['key'] ?? '');
+            if ($key === '' || isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $indexed[]  = [
+                'key'          => $key,
+                'enabled'      => ! empty($row['enabled']),
+                'order'        => self::clampInt($row['order'] ?? $seq, 0, 999, $seq),
+                'custom_label' => isset($row['custom_label']) && is_scalar($row['custom_label'])
+                    ? trim(sanitize_text_field((string) $row['custom_label']))
+                    : '',
+                '_seq'         => $seq,
+            ];
+            $seq++;
+
+            if (count($indexed) >= 50) {
+                break;
+            }
+        }
+
+        usort($indexed, static function (array $a, array $b): int {
+            if ($a['order'] !== $b['order']) {
+                return $a['order'] <=> $b['order'];
+            }
+            return $a['_seq'] <=> $b['_seq'];
+        });
+
+        return array_map(static fn (array $item): array => [
+            'key'          => $item['key'],
+            'enabled'      => $item['enabled'],
+            'order'        => $item['order'],
+            'custom_label' => $item['custom_label'],
+        ], $indexed);
+    }
+
+    /**
+     * Sanitizes owner-configured FAQ entries (strictly omitting empty/incomplete entries).
+     *
+     * @param mixed $raw
+     * @return array<int, array{question: string, answer: string}>
+     */
+    private static function sanitizeFaqItems(mixed $raw): array
+    {
+        if (! is_array($raw) || empty($raw)) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($raw as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $question = isset($row['question']) && is_scalar($row['question'])
+                ? trim(sanitize_text_field((string) $row['question']))
+                : '';
+            $answer   = isset($row['answer']) && is_scalar($row['answer'])
+                ? trim(sanitize_textarea_field((string) $row['answer']))
+                : '';
+
+            if ($question === '' || $answer === '') {
+                continue;
+            }
+
+            $items[] = [
+                'question' => $question,
+                'answer'   => $answer,
+            ];
+
+            if (count($items) >= 20) {
+                break;
+            }
+        }
+
+        return $items;
     }
 
     private static function sanitizeHex(string $hex, string $fallback): string

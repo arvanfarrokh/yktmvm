@@ -123,26 +123,154 @@ final class CoreAdapter
      * Strictly delegates to `yktmvm-core` `CatalogService::getProductCatalogData()`.
      *
      * @return array{
+     *   product_id: int,
      *   brand: array{term_id: int, slug: string, name: string, url: string}|null,
      *   sales_types: array<int, array{slug: string, label: string, tone: string}>,
      *   sales_type_slugs: array<int, string>,
      *   registration_open: bool,
-     *   other_name: string
+     *   other_name: string,
+     *   availability_status: string,
+     *   availability_label: string,
+     *   price_status: string,
+     *   price_status_label: string,
+     *   native_price: ?string,
+     *   price_is_displayable: bool,
+     *   price_integrity_error: bool,
+     *   price_integrity_code: string,
+     *   price_integrity_message: string,
+     *   market_price: string,
+     *   has_market_price: bool,
+     *   specifications: array<int, array{
+     *     key: string,
+     *     slug: string,
+     *     label: string,
+     *     values: array<int, string>,
+     *     display_value: string,
+     *     source: string,
+     *     is_taxonomy: bool,
+     *     is_visible: bool,
+     *     position: int
+     *   }>
      * }
      */
-    public function getProductCatalogData(int $productId): array
+    public function getProductCatalogData(int $productId, ?\WC_Product $product = null): array
     {
         if ($productId > 0 && $this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
-            return yktmvm_core()->catalog()->getProductCatalogData($productId);
+            $catalog = yktmvm_core()->catalog();
+            if (is_object($catalog) && method_exists($catalog, 'getProductCatalogData')) {
+                return $catalog->getProductCatalogData($productId, $product);
+            }
         }
 
         return [
-            'brand'             => null,
-            'sales_types'       => [],
-            'sales_type_slugs'  => [],
-            'registration_open' => false,
-            'other_name'        => '',
+            'product_id'              => $productId,
+            'brand'                   => null,
+            'sales_types'             => [],
+            'sales_type_slugs'        => [],
+            'registration_open'       => false,
+            'other_name'              => '',
+            'availability_status'     => 'unknown',
+            'availability_label'      => __('وضعیت عرضه نامشخص', 'yktmvm'),
+            'price_status'            => 'not_updated',
+            'price_status_label'      => __('قیمت به‌روزرسانی نشده', 'yktmvm'),
+            'native_price'            => null,
+            'price_is_displayable'    => false,
+            'price_integrity_error'   => false,
+            'price_integrity_code'    => '',
+            'price_integrity_message' => '',
+            'market_price'            => '',
+            'has_market_price'        => false,
+            'specifications'          => [],
         ];
+    }
+
+    /**
+     * Read-only normalized WooCommerce product specifications delegated to `yktmvm-core`.
+     *
+     * @param int|\WC_Product $productOrId
+     * @return array<int, array{
+     *   key: string,
+     *   slug: string,
+     *   label: string,
+     *   values: array<int, string>,
+     *   display_value: string,
+     *   source: string,
+     *   is_taxonomy: bool,
+     *   is_visible: bool,
+     *   position: int
+     * }>
+     */
+    public function getProductSpecifications(int|\WC_Product $productOrId): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            $catalog = yktmvm_core()->catalog();
+            if (is_object($catalog) && method_exists($catalog, 'getProductSpecifications')) {
+                return $catalog->getProductSpecifications($productOrId);
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Read-only list of available WooCommerce product attributes (global `pa_*` + discovered custom)
+     * delegated to `yktmvm-core` for Theme Settings configuration.
+     *
+     * @return array<int, array{key: string, slug: string, label: string, source: string}>
+     */
+    public function getAvailableSpecificationAttributes(bool $includeDiscoveredCustom = true): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            $catalog = yktmvm_core()->catalog();
+            if (is_object($catalog) && method_exists($catalog, 'getAvailableSpecificationAttributes')) {
+                return $catalog->getAvailableSpecificationAttributes($includeDiscoveredCustom);
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Read-only canonical vehicle offering availability options from `yktmvm-core`.
+     *
+     * @return array<string, array{slug: string, label: string}>
+     */
+    public function getAvailableAvailabilityStatuses(): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            $catalog = yktmvm_core()->catalog();
+            if (is_object($catalog) && method_exists($catalog, 'getAvailableAvailabilityStatuses')) {
+                return $catalog->getAvailableAvailabilityStatuses();
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Read-only canonical independent price-status options from `yktmvm-core`.
+     *
+     * @return array<string, array{slug: string, label: string}>
+     */
+    public function getAvailablePriceStatuses(): array
+    {
+        if ($this->isCoreActive() && method_exists(yktmvm_core(), 'catalog')) {
+            $catalog = yktmvm_core()->catalog();
+            if (is_object($catalog) && method_exists($catalog, 'getAvailablePriceStatuses')) {
+                return $catalog->getAvailablePriceStatuses();
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Returns the validated permalink of the configured Sales Conditions page, or empty string
+     * if unconfigured, deleted, or unpublished. Never falls back to `/cars/` or request page.
+     */
+    public function getSalesConditionsPageUrl(): string
+    {
+        return $this->themeSettings->getSalesConditionsPageUrl();
     }
 
     /**
