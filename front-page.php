@@ -42,6 +42,20 @@ $showroomImg = trim((string) $settings->get('branding.showroom_image_url', ''));
 if ($showroomImg === '') {
     $showroomImg = YKTMVM_URI . '/assets/images/showroom-gallery.jpg';
 }
+$hasHomepageSlider = yktmvm_kernel()->sliders()->hasSlides(\Yktmvm\Presentation\Slider\SliderRepository::HOMEPAGE_ID);
+?>
+
+<!-- 0. Reusable Full-Width Homepage Image Slider (Rendered only when slides are configured) -->
+<?php
+if ($hasHomepageSlider) {
+    yktmvm_render_slider(
+        \Yktmvm\Presentation\Slider\SliderRepository::HOMEPAGE_ID,
+        [
+            'aria_label' => __('اسلایدر صفحه اصلی', 'yktmvm'),
+            'is_lcp'     => true,
+        ]
+    );
+}
 ?>
 
 <!-- 1. Modern Automotive Light Premium Hero -->
@@ -71,7 +85,8 @@ if ($showroomImg === '') {
                 src="<?php echo esc_url($heroImg); ?>"
                 alt="<?php echo esc_attr($heroHeadline); ?>"
                 class="yktmvm-hero__img"
-                fetchpriority="high"
+                <?php if (! $hasHomepageSlider) : ?>fetchpriority="high"<?php endif; ?>
+                decoding="async"
                 referrerpolicy="no-referrer"
             />
         </figure>

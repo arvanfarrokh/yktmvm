@@ -1,0 +1,312 @@
+/**
+ * FOWNIX 501 Theme — Reusable Full-Width Image Slider (`slider.css`).
+ *
+ * Direction: Modern Automotive — Light Premium
+ * Loaded conditionally ONLY on pages where a slider actually renders.
+ * Relies on Layer C design tokens (`tokens.css`) and supports RTL & LTR cleanly.
+ */
+
+.yktmvm-slider {
+    position: relative;
+    width: 100%;
+    background-color: var(--yktmvm-surface-soft, #F1F5F9);
+    border-bottom: 1px solid var(--yktmvm-border, #E2E8F0);
+    isolation: isolate;
+}
+
+.yktmvm-slider__viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.yktmvm-slider__track {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    min-height: 240px;
+    max-height: 640px;
+    background-color: var(--yktmvm-surface-soft, #F1F5F9);
+}
+
+/* Order-independent desktop aspect-ratio buckets computed across all slides */
+.yktmvm-slider--desktop-ultrawide .yktmvm-slider__track {
+    aspect-ratio: 21 / 8;
+}
+
+.yktmvm-slider--desktop-wide .yktmvm-slider__track {
+    aspect-ratio: 16 / 7;
+}
+
+.yktmvm-slider--desktop-standard .yktmvm-slider__track {
+    aspect-ratio: 16 / 9;
+}
+
+/* Uniform stacked crossfade slides: frame geometry is independent of slide order */
+.yktmvm-slider__slide {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 420ms var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+        visibility 420ms var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.yktmvm-slider__slide.is-active {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.yktmvm-slider__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.yktmvm-slider__link:focus-visible {
+    outline: 3px solid var(--yktmvm-primary, #0F6CBD);
+    outline-offset: -3px;
+}
+
+.yktmvm-slider__picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.yktmvm-slider__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    background-color: var(--yktmvm-surface-soft, #F1F5F9);
+}
+
+/* Prev / Next Floating Controls (Minimal, High-Contrast Frosted Surface) */
+.yktmvm-slider__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 4;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(23, 37, 54, 0.14);
+    background-color: rgba(255, 255, 255, 0.88);
+    color: var(--yktmvm-navy, #172536);
+    box-shadow: var(--yktmvm-shadow-md, 0 14px 36px rgba(23, 37, 54, 0.08));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition:
+        background-color var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+        color var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+        border-color var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+        box-shadow var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+        transform var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* Logical positioning: Right = Prev and Left = Next in RTL; automatically mirrors in LTR */
+.yktmvm-slider__nav--prev {
+    inset-inline-start: clamp(0.75rem, 2.2vw, 1.75rem);
+}
+
+.yktmvm-slider__nav--next {
+    inset-inline-end: clamp(0.75rem, 2.2vw, 1.75rem);
+}
+
+[dir="ltr"] .yktmvm-slider__nav svg {
+    transform: scaleX(-1);
+}
+
+.yktmvm-slider__nav:hover {
+    background-color: var(--yktmvm-primary, #0F6CBD);
+    border-color: var(--yktmvm-primary, #0F6CBD);
+    color: var(--yktmvm-white, #FFFFFF);
+    box-shadow: var(--yktmvm-shadow-primary, 0 8px 20px rgba(15, 108, 189, 0.22));
+}
+
+.yktmvm-slider__nav:active {
+    transform: translateY(-50%) scale(0.96);
+}
+
+.yktmvm-slider__nav:focus-visible {
+    outline: 2px solid var(--yktmvm-primary, #0F6CBD);
+    outline-offset: 3px;
+}
+
+/* Bottom Control Bar: Subtle Pagination Dots + Play/Pause Toggle */
+.yktmvm-slider__controls {
+    position: absolute;
+    inset-block-end: clamp(0.65rem, 1.8vw, 1.25rem);
+    inset-inline-start: 50%;
+    transform: translateX(50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.45rem;
+    border-radius: 999px;
+    background-color: rgba(23, 37, 54, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+[dir="ltr"] .yktmvm-slider__controls {
+    transform: translateX(-50%);
+}
+
+.yktmvm-slider__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.yktmvm-slider__dot {
+    min-width: 28px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 999px;
+}
+
+.yktmvm-slider__dot-pill {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.56);
+    transition:
+        width 220ms var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1)),
+        background-color var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.yktmvm-slider__dot:hover .yktmvm-slider__dot-pill {
+    background-color: rgba(255, 255, 255, 0.88);
+}
+
+.yktmvm-slider__dot.is-active .yktmvm-slider__dot-pill {
+    width: 22px;
+    background-color: var(--yktmvm-white, #FFFFFF);
+}
+
+.yktmvm-slider__dot:focus-visible,
+.yktmvm-slider__toggle:focus-visible {
+    outline: 2px solid var(--yktmvm-white, #FFFFFF);
+    outline-offset: 2px;
+}
+
+.yktmvm-slider__toggle {
+    width: 34px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 0;
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+    margin-inline-start: 0.15rem;
+    padding-inline-start: 0.2rem;
+    background: transparent;
+    color: var(--yktmvm-white, #FFFFFF);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.9;
+    transition: opacity var(--yktmvm-duration, 180ms) var(--yktmvm-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.yktmvm-slider__toggle:hover {
+    opacity: 1;
+}
+
+.yktmvm-slider__toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.yktmvm-slider__toggle-icon[hidden] {
+    display: none;
+}
+
+/* Responsive Mobile Refinements */
+@media (max-width: 767px) {
+    .yktmvm-slider__track {
+        aspect-ratio: 16 / 9;
+        min-height: 200px;
+        max-height: 75vh;
+    }
+
+    /* Order-independent mobile aspect-ratio buckets computed across all slides */
+    .yktmvm-slider--mobile-portrait .yktmvm-slider__track {
+        aspect-ratio: 4 / 5;
+        min-height: 280px;
+    }
+
+    .yktmvm-slider--mobile-square .yktmvm-slider__track {
+        aspect-ratio: 1 / 1;
+        min-height: 240px;
+    }
+
+    .yktmvm-slider--mobile-balanced .yktmvm-slider__track {
+        aspect-ratio: 4 / 3;
+        min-height: 220px;
+    }
+
+    .yktmvm-slider--mobile-landscape .yktmvm-slider__track {
+        aspect-ratio: 16 / 9;
+        min-height: 200px;
+    }
+
+    .yktmvm-slider__nav {
+        width: 40px;
+        height: 40px;
+        background-color: rgba(255, 255, 255, 0.84);
+    }
+
+    .yktmvm-slider__controls {
+        padding: 0.15rem 0.4rem;
+    }
+
+    .yktmvm-slider__dot {
+        min-width: 32px;
+        min-height: 40px;
+    }
+
+    .yktmvm-slider__toggle {
+        width: 36px;
+        height: 40px;
+    }
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+    .yktmvm-slider__slide,
+    .yktmvm-slider__nav,
+    .yktmvm-slider__dot-pill,
+    .yktmvm-slider__toggle {
+        transition-duration: 0.01ms !important;
+    }
+}

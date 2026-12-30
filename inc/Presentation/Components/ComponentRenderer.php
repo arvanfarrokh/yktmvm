@@ -197,9 +197,13 @@ final class ComponentRenderer
             'shield'       => '<svg ' . $attrs . '><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
             'shield-check' => '<svg ' . $attrs . '><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
             'alert-circle' => '<svg ' . $attrs . '><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-            'plus'         => '<svg ' . $attrs . '><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
-            'minus'        => '<svg ' . $attrs . '><path d="M5 12h14"/></svg>',
-            default        => '<svg ' . $attrs . '><circle cx="12" cy="12" r="4"/></svg>',
+            'plus'          => '<svg ' . $attrs . '><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+            'minus'         => '<svg ' . $attrs . '><path d="M5 12h14"/></svg>',
+            'chevron-left'  => '<svg ' . $attrs . '><path d="m15 18-6-6 6-6"/></svg>',
+            'chevron-right' => '<svg ' . $attrs . '><path d="m9 18 6-6-6-6"/></svg>',
+            'pause'         => '<svg ' . $attrs . '><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+            'play'          => '<svg ' . $attrs . '><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+            default         => '<svg ' . $attrs . '><circle cx="12" cy="12" r="4"/></svg>',
         };
     }
 

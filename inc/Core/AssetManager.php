@@ -18,6 +18,7 @@ namespace Yktmvm\Core;
 
 use Yktmvm\Admin\SettingsRepository;
 use Yktmvm\Integration\CoreAdapter;
+use Yktmvm\Presentation\Slider\SliderRepository;
 
 if (! defined('ABSPATH')) {
     exit;
@@ -27,7 +28,8 @@ final class AssetManager
 {
     public function __construct(
         private readonly SettingsRepository $settings,
-        private readonly CoreAdapter $core
+        private readonly CoreAdapter $core,
+        private readonly SliderRepository $sliders
     ) {
     }
 
@@ -82,6 +84,31 @@ final class AssetManager
 
         if ($this->isAccountContext()) {
             wp_enqueue_style('yktmvm-account', YKTMVM_URI . '/assets/css/account.css', ['yktmvm-components'], YKTMVM_VERSION);
+        }
+
+        // Reusable Image Slider: register once and preload in <head> for active slider collections
+        wp_register_style('yktmvm-slider', YKTMVM_URI . '/assets/css/slider.css', ['yktmvm-tokens'], YKTMVM_VERSION);
+        wp_register_script(
+            'yktmvm-slider',
+            YKTMVM_URI . '/assets/js/yktmvm-slider.js',
+            [],
+            YKTMVM_VERSION,
+            ['in_footer' => true, 'strategy' => 'defer']
+        );
+
+        $maxSlideCount = 0;
+        foreach ($this->getPreloadSliderIds() as $sliderId) {
+            $count = $this->sliders->countPreparedSlides($sliderId);
+            if ($count > $maxSlideCount) {
+                $maxSlideCount = $count;
+            }
+        }
+
+        if ($maxSlideCount > 0) {
+            wp_enqueue_style('yktmvm-slider');
+        }
+        if ($maxSlideCount > 1) {
+            wp_enqueue_script('yktmvm-slider');
         }
 
         // Core lightweight vanilla JS (header, mobile drawer, bottom bar keyboard awareness, search overlay)
@@ -207,5 +234,50 @@ final class AssetManager
             return true;
         }
         return is_page_template('page-templates/template-account.php');
+    }
+
+    /**
+     * Resolve slider collection IDs whose CSS/JS should be enqueued during `wp_enqueue_scripts`
+     * so `slider.css` prints in `<head>` rather than late in `wp_footer()`.
+     *
+     * Automatically includes `homepage` on the front page. Future templates or theme components
+     * rendering a slider via `yktmvm_render_slider( 'my_slider' )` should declare their slider
+     * ID before `wp_enqueue_scripts` (priority 25) via the `yktmvm_preload_slider_ids` filter:
+     *
+     *     add_filter( 'yktmvm_preload_slider_ids', static function ( array $ids ): array {
+     *         if ( is_page_template( 'page-templates/template-services.php' ) ) {
+     *             $ids[] = 'services';
+     *         }
+     *         return $ids;
+     *     } );
+     *
+     * @return array<int, string>
+     */
+    private function getPreloadSliderIds(): array
+    {
+        $sliderIds = is_front_page() ? [SliderRepository::HOMEPAGE_ID] : [];
+
+        /**
+         * Filter slider collection IDs to preload assets for in `<head>`.
+         *
+         * @param array<int, string> $sliderIds Active slider IDs for the current request.
+         */
+        $filtered = apply_filters('yktmvm_preload_slider_ids', $sliderIds);
+        if (! is_array($filtered)) {
+            return $sliderIds;
+        }
+
+        $unique = [];
+        foreach ($filtered as $rawId) {
+            if (! is_scalar($rawId)) {
+                continue;
+            }
+            $cleanId = SliderRepository::sanitizeSliderId((string) $rawId);
+            if ($cleanId !== '') {
+                $unique[$cleanId] = $cleanId;
+            }
+        }
+
+        return array_values($unique);
     }
 }

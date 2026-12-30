@@ -22,9 +22,12 @@ namespace Yktmvm\Core;
 
 use Yktmvm\Admin\AdminPage;
 use Yktmvm\Admin\SettingsRepository;
+use Yktmvm\Admin\SliderAdminPage;
 use Yktmvm\Admin\TokenCssGenerator;
 use Yktmvm\Integration\CoreAdapter;
 use Yktmvm\Integration\SeoCompatibility;
+use Yktmvm\Presentation\Slider\SliderRenderer;
+use Yktmvm\Presentation\Slider\SliderRepository;
 
 if (! defined('ABSPATH')) {
     exit;
@@ -37,11 +40,15 @@ final class ThemeKernel
 
     private SettingsRepository $settings;
     private CoreAdapter $coreAdapter;
+    private SliderRepository $sliderRepository;
+    private SliderRenderer $sliderRenderer;
 
     private function __construct()
     {
-        $this->settings    = new SettingsRepository();
-        $this->coreAdapter = new CoreAdapter($this->settings);
+        $this->settings         = new SettingsRepository();
+        $this->coreAdapter      = new CoreAdapter($this->settings);
+        $this->sliderRepository = new SliderRepository();
+        $this->sliderRenderer   = new SliderRenderer($this->sliderRepository);
     }
 
     public static function instance(): self
@@ -61,10 +68,11 @@ final class ThemeKernel
 
         // Core WordPress Theme Setup & Conditional Presentation Assets
         (new ThemeSetup($this->settings))->register();
-        (new AssetManager($this->settings, $this->coreAdapter))->register();
+        (new AssetManager($this->settings, $this->coreAdapter, $this->sliderRepository))->register();
 
-        // Theme Visual Administration & Dynamic CSS Design Tokens
+        // Theme Visual Administration, Homepage Slider Admin & Dynamic CSS Design Tokens
         (new AdminPage($this->settings, $this->coreAdapter))->register();
+        (new SliderAdminPage($this->sliderRepository, $this->coreAdapter))->register();
         (new TokenCssGenerator($this->settings))->register();
 
         // Non-Conflicting SEO & Structured Data Presentation
@@ -82,6 +90,16 @@ final class ThemeKernel
     public function core(): CoreAdapter
     {
         return $this->coreAdapter;
+    }
+
+    public function sliders(): SliderRepository
+    {
+        return $this->sliderRepository;
+    }
+
+    public function sliderRenderer(): SliderRenderer
+    {
+        return $this->sliderRenderer;
     }
 
     public function maybeShowDependencyNotices(): void

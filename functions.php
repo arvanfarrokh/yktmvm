@@ -68,4 +68,14 @@ function yktmvm_component(string $name, array $props = []): void
     \Yktmvm\Presentation\Components\ComponentRenderer::render($name, $props);
 }
 
+/**
+ * Render a reusable responsive image slider instance via the theme Slider Engine.
+ *
+ * @param array<string, mixed> $options
+ */
+function yktmvm_render_slider(string $sliderId = \Yktmvm\Presentation\Slider\SliderRepository::HOMEPAGE_ID, array $options = []): void
+{
+    yktmvm_kernel()->sliderRenderer()->render($sliderId, $options);
+}
+
 yktmvm_kernel()->boot();
